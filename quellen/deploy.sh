@@ -1,4 +1,5 @@
 #!/bin/sh
-# Baut das Spiel und kopiert beide HTML-Dateien ins Repository.
+# Baut das Spiel, kopiert beide HTML-Dateien ins Repository und gleicht die Quellen (quellen/) ab.
 cd "$(dirname "$0")" && node build.js > out/build.log 2>&1 || { grep -v "^    at" out/build.log | head -30; exit 1; }
-cp out/Animora-Morgenrot.html out/Animora-Morgenrot-Editor.html /home/user/Game-Idears/ && tail -1 out/build.log | cut -c1-140
+R=/home/user/Game-Idears
+cp out/Animora-Morgenrot.html out/Animora-Morgenrot-Editor.html $R/ && mkdir -p $R/quellen && rm -rf $R/quellen/src $R/quellen/data $R/quellen/art && cp -r src data art $R/quellen/ && cp build.js deploy.sh make_trial.js tools_sheet.js tools_maps.js $R/quellen/ && tail -1 out/build.log | cut -c1-140

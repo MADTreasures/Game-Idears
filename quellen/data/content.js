@@ -7,7 +7,7 @@ const types = [
   { id: 'pflanze', name: 'Pflanze', fx: 'leaf' }, { id: 'elektro', name: 'Elektro', fx: 'spark' }, { id: 'gestein', name: 'Gestein' }, { id: 'boden', name: 'Boden', fx: 'dust' },
   { id: 'flug', name: 'Flug', idle: 'hover' }, { id: 'gift', name: 'Gift', immune: ['poison'], fx: 'bubble' }, { id: 'eis', name: 'Eis', immune: ['freeze'], fx: 'flake' },
   { id: 'geist', name: 'Geist', immune: ['fear'], idle: 'hover', fx: 'wisp' }, { id: 'psycho', name: 'Psycho', idle: 'wobble' }, { id: 'kampf', name: 'Kampf', idle: 'hop' }, { id: 'kaefer', name: 'Käfer', idle: 'wobble' }, { id: 'drache', name: 'Drache' },
-  { id: 'plastik', name: 'Plastik', immune: ['poison'], idle: 'wobble' }, { id: 'kaese', name: 'Käse', fx: 'smell' }, { id: 'buero', name: 'Büro', immune: ['sleep'], fx: 'paper' }, { id: 'glitzer', name: 'Glitzer', immune: ['blind'], fx: 'twinkle' },
+  { id: 'plastik', name: 'Plastik', immune: ['poison'], idle: 'wobble', hitStatus: [{ type: 'feuer', status: 'burn' }, { type: 'wasser', status: 'micro' }] }, { id: 'kaese', name: 'Käse', fx: 'smell' }, { id: 'buero', name: 'Büro', immune: ['sleep'], fx: 'paper' }, { id: 'glitzer', name: 'Glitzer', immune: ['blind'], fx: 'twinkle' },
   { id: 'stahl', name: 'Stahl', immune: ['poison'] }
 ];
 
@@ -17,7 +17,7 @@ const types = [
 const chartSrc = [
   ['normal', '', 'gestein stahl', 'geist'],
   ['feuer', 'pflanze eis kaefer plastik kaese buero stahl', 'feuer wasser gestein drache', ''],
-  ['wasser', 'feuer gestein boden buero', 'wasser pflanze drache plastik', ''],
+  ['wasser', 'feuer gestein boden buero', 'wasser pflanze drache', ''],
   ['pflanze', 'wasser gestein boden', 'feuer pflanze gift flug kaefer drache plastik stahl', ''],
   ['elektro', 'wasser flug', 'elektro pflanze drache plastik', 'boden'],
   ['gestein', 'feuer eis flug kaefer plastik', 'kampf boden stahl', ''],
@@ -34,7 +34,7 @@ const chartSrc = [
   ['kaese', 'geist kampf', 'feuer kaefer kaese gift stahl', ''],
   ['buero', 'kampf drache psycho', 'feuer wasser buero plastik', ''],
   ['glitzer', 'geist drache psycho', 'boden gestein glitzer plastik stahl', ''],
-  ['stahl', 'gestein eis glitzer', 'feuer wasser elektro stahl', '']
+  ['stahl', 'gestein eis glitzer plastik', 'feuer wasser elektro stahl', '']       // Stahl (Metall) zerschneidet und zerdrückt Plastik
 ];
 const typeChart = {};
 for (const [a, se, nve, no] of chartSrc) {
@@ -101,11 +101,22 @@ const moves = [
   mv('gedankenstoss', 'Gedankenhieb', 'psycho', 'spec', 50, 100, 25, 'psy', 'psy', 'Ein Stoss aus purer Gedankenkraft.'),
   mv('hirnwelle', 'Hirnwelle', 'psycho', 'spec', 75, 100, 10, 'psy', 'psy', 'Verwirrende Gedankenwellen. Kann den Gegner verwirren.', [{ k: 'confuse', chance: 20 }]),
   mv('scherenhieb', 'Scherenhieb', 'kampf', 'phys', 60, 100, 20, 'slash', 'punch', 'Zwickt kräftig zu. Trifft oft besonders empfindlich.', [{ k: 'crit' }]),
-  mv('superkante', 'Superkante', 'kampf', 'phys', 85, 95, 10, 'claw', 'punch', 'Die Handkante eines Königs. Trifft oft besonders empfindlich.', [{ k: 'crit' }]),
+  mv('superkante', 'Superkante', 'kampf', 'phys', 85, 95, 10, 'claw', 'punch', 'Die Schere schnappt zu und schlägt. Trifft oft empfindlich.', [{ k: 'crit' }]),
   // Die drei Künste des Goldbands (nur RAMBOSS, über den Lehr-Gegenstand "goldband")
   mv('bollwerk', 'Bollwerk', 'stahl', 'status', 0, 0, 10, 'buff', 'stat_up', 'Wird zum Bollwerk. Die Verteidigung steigt gewaltig.', [{ k: 'stat', stat: 'def', stages: 3, target: 'self' }], { target: 'self' }),
   mv('kriegsschrei', 'Kriegsschrei', 'kampf', 'status', 0, 100, 5, 'wind', 'rock', 'Der Gegner erzittert und kann drei Runden nicht angreifen.', [{ k: 'status', status: 'shake' }]),
   mv('endschlag', 'Endschlag', 'kampf', 'phys', 250, 100, 1, 'punch', 'rock', 'Besiegt jeden Gegner mit einem Schlag. Gelingt nur einmal!', [{ k: 'ohko' }]),
+  // --- Version 1.3: Attacken der neuen Animoras (Schnipp, Kneifzange, Schleifen und Haarschnitt gehören dem Scheren-Animora Schnippi) ---
+  mv('schnipp', 'Schnipp', 'stahl', 'phys', 40, 100, 30, 'slash', 'hit', 'Ein schneller, frecher Schnitt.'),
+  mv('kneifzange', 'Kneifzange', 'stahl', 'phys', 70, 95, 15, 'slash', 'punch', 'Packt fest zu. Der Gegner schreckt manchmal zurück.', [{ k: 'flinch', chance: 20 }]),
+  mv('schleifen', 'Schleifen', 'stahl', 'status', 0, 0, 20, 'buff', 'stat_up', 'Schärft die Klingen. Der Angriff steigt stark.', [{ k: 'stat', stat: 'atk', stages: 2, target: 'self' }], { target: 'self' }),
+  mv('haarschnitt', 'Haarschnitt', 'stahl', 'status', 0, 90, 15, 'slash', 'stat_down', 'Eine peinliche Frisur. Die Verteidigung des Gegners sinkt stark.', [{ k: 'stat', stat: 'def', stages: -2 }]),
+  mv('tintenstrahl', 'Tintenstrahl', 'gift', 'spec', 60, 100, 20, 'goo', 'poison', 'Ein Strahl Tinte ins Gesicht. Kann blenden.', [{ k: 'status', status: 'blind', chance: 30 }]),
+  mv('ballonknall', 'Ballonknall', 'plastik', 'spec', 75, 100, 15, 'bag', 'hit', 'PENG! Der Gegner schreckt manchmal zurück.', [{ k: 'flinch', chance: 20 }]),
+  mv('magnetzug', 'Magnetzug', 'stahl', 'spec', 65, 100, 20, 'spark', 'spark', 'Zieht den Gegner an. Bremst ihn manchmal.', [{ k: 'stat', stat: 'spd', stages: -1, chance: 30 }]),
+  mv('baerenhug', 'Bärenhug', 'normal', 'phys', 85, 100, 10, 'punch', 'punch', 'Eine Umarmung, die Kraft kostet – den Gegner.', [{ k: 'drain', pct: 30 }]),
+  mv('nudelholz', 'Nudelholz', 'kampf', 'phys', 95, 95, 10, 'punch', 'hit_super', 'Wer nicht hören will ... Der Gegner schreckt oft zurück.', [{ k: 'flinch', chance: 30 }]),
+  mv('standpauke', 'Standpauke', 'normal', 'status', 0, 100, 10, 'wind', 'rock', 'Eine Predigt, die sitzt. Der Gegner bekommt Angst.', [{ k: 'status', status: 'fear' }]),
   mv('kniestoss', 'Kniestoss', 'kampf', 'phys', 75, 95, 15, 'punch', 'punch', 'Ein harter Stoss mit voller Wucht.'),
   mv('drachenklaue', 'Drachenklaue', 'drache', 'phys', 75, 100, 15, 'slash', 'hit', 'Reisst mit mächtigen Klauen.'),
   // --- Plastik ---
@@ -223,8 +234,8 @@ const monsters = [
   mon(16, 'panzerit', 'Panzerit', 'Panzertier', ['kaefer'], [60, 70, 85, 35, 45], 120, 115, '1:rempler 1:fadenwurf 6:knabberer 9:giftdorn 11:panzern 15:hornstoss 22:wuchtstoss', null, 'Sein Panzer glänzt wie poliert. Rollt sich bei Regen zu einer Kugel zusammen.'),
   mon(17, 'voltigo', 'Voltigo', 'Blitzwicht', ['elektro'], [60, 70, 55, 85, 110], 60, 150, '1:krallenhieb 1:wedler 5:zapper 9:blitzstart 13:laehmfunke 18:blitzschlag 26:donnerkeil', null, 'So schnell, dass man nur einen Lichtstreif sieht. Schläft in Steckdosennähe.'),
   mon(18, 'brockolit', 'Brockolit', 'Findling', ['gestein'], [70, 90, 115, 40, 30], 75, 140, '1:rempler 1:panzern 7:kieselwurf 13:staubwolke 18:wuchtstoss 24:felslawine', null, 'Wird oft für einen Findling gehalten. Bewegt sich nur, wenn es unbedingt sein muss.'),
-  mon(19, 'tuetli', 'Tütli', 'Tütengeist', ['plastik'], [42, 40, 40, 50, 60], 220, 55, '1:rempler 4:knisterhieb 8:boee 12:tuetenwurf 17:folienwand', ['folion', 19], 'Eine Tüte, die der Wind zum Leben erweckt hat. Raschelt, wenn sie sich freut.'),
-  mon(20, 'folion', 'Folion', 'Flugfolie', ['plastik', 'flug'], [62, 60, 60, 78, 90], 90, 135, '1:rempler 1:knisterhieb 8:boee 12:tuetenwurf 17:folienwand 19:schwingenhieb 25:mikroplastik 31:sturzflug', null, 'Segelt wie ein Drachen im Wind. Verheddert sich leider oft in Bäumen.'),
+  mon(19, 'tuetli', 'Tütli', 'Tütengeist', ['plastik'], [40, 38, 36, 46, 56], 220, 55, '1:rempler 4:knisterhieb 8:boee 12:tuetenwurf 17:folienwand', ['folion', 19], 'Eine Tüte, die der Wind zum Leben erweckt hat. Raschelt, wenn sie sich freut.'),
+  mon(20, 'folion', 'Folion', 'Flugfolie', ['plastik', 'flug'], [58, 55, 50, 70, 82], 90, 135, '1:rempler 1:knisterhieb 8:boee 12:tuetenwurf 17:folienwand 19:schwingenhieb 25:mikroplastik 31:sturzflug', null, 'Segelt wie ein Drachen im Wind. Verheddert sich leider oft in Bäumen.'),
   // FLASCHI ist zuerst reines PLASTIK. Sobald es Schaden hat (LP unter dem Maximum), bekommt die Flasche einen Riss:
   // anderes Bild, Typ WASSER, und erst dann gehen seine Wasser-Attacken. Voll geheilt ist die Flasche wieder dicht.
   mon(21, 'flaschi', 'Flaschi', 'PET-Wicht', ['plastik'], [55, 45, 70, 65, 40], 150, 80, '1:rempler 1:spritzer 8:knisterhieb 13:panzern 18:wasserschwall 24:mikroplastik 30:flutwelle', null, 'Eine Flasche aus PLASTIK. Bekommt sie einen Riss, spritzt Wasser heraus und sie wird zum Typ WASSER.',
@@ -232,7 +243,7 @@ const monsters = [
   mon(22, 'frostel', 'Frostel', 'Eiswiesel', ['eis'], [50, 60, 45, 60, 85], 120, 95, '1:krallenhieb 1:wedler 8:eiszapfen 14:blitzstart 20:eishauch 27:frostbiss', ['glaziel', 28], 'Flitzt lautlos über den Schnee. Seine Pfoten hinterlassen kleine Eisblumen.'),
   mon(23, 'gueselsack', 'Güselsack', 'Müllsack', ['plastik'], [70, 55, 75, 40, 20], 100, 90, '1:rempler 1:panzern 10:knisterhieb 16:tuetenwurf 22:wuchtstoss 28:mikroplastik', null, 'Ein prall gefüllter Müllsack. Niemand weiss, was drin ist – bis er platzt.', { burst: 'gueselmob', idle: 'wobble' }),
   mon(24, 'gueselmob', 'Güselmob', 'Müllhaufen', ['gift', 'plastik'], [60, 80, 50, 60, 70], 60, 110, '1:giftdorn 1:knisterhieb 12:schlammwurf 20:tuetenwurf 26:guesellawine', null, 'Dosen, Gräten und Bananenschalen, die sich zusammengerottet haben. Fliegen lieben es.', { fx: 'flies' }),
-  mon(25, 'bodenlos', 'Bodenlos', 'Lochwesen', ['boden', 'geist'], [75, 85, 70, 70, 30], 45, 150, '1:staubwolke 1:schattenstoss 10:buddelhieb 18:verschlinger 24:erdstoss 30:abgrund', null, 'Sieht aus wie ein harmloses Loch. Was darin haust, zeigt sich nur beim Angriff.', { atk: true, idle: 'none', fx: 'dust' }),
+  mon(25, 'bodenlos', 'Bodenlos', 'Lochwesen', ['boden', 'geist'], [75, 85, 70, 70, 30], 45, 150, '1:staubwolke 1:schattenstoss 10:buddelhieb 18:verschlinger 24:erdstoss 30:abgrund', ['schlundor', 36], 'Sieht aus wie ein harmloses Loch. Was darin haust, zeigt sich nur beim Angriff.', { atk: true, idle: 'none', fx: 'dust' }),
   mon(26, 'kaesli', 'Käsli', 'Käsestück', ['kaese'], [50, 45, 55, 50, 40], 190, 60, '1:rempler 1:wedler 6:kaesewurf 12:stinkwolke 18:loecherblick 23:verschnaufer', ['fonduro', 22], 'Ein Stück Bergkäse mit Beinen. Je älter, desto würziger – und beleidigter.'),
   mon(27, 'fonduro', 'Fonduro', 'Fonduetopf', ['kaese', 'feuer'], [80, 65, 75, 90, 45], 60, 150, '1:kaesewurf 1:zuendler 12:stinkwolke 18:loecherblick 22:fonduebad 28:flammenbiss 34:glutregen', null, 'In seinem Topf blubbert ewig heisser Käse. Wer sein Brot verliert, muss kämpfen.'),
   mon(28, 'stempli', 'Stempli', 'Stempel', ['buero'], [45, 60, 50, 40, 50], 180, 62, '1:rempler 1:knurrer 7:stempelhieb 13:formular 19:ueberstunde', ['paragraf', 24], 'Stempelt alles ab, was nicht bei drei auf dem Baum ist. Liebt Vorschriften.'),
@@ -260,12 +271,45 @@ const monsters = [
   mon(48, 'sockrates', 'Sockrates', 'Denksocke', ['geist', 'psycho'], [70, 60, 70, 105, 85], 60, 155, '1:schattenstoss 1:wirrblick 15:lakenwurf 22:spukball 28:gedankenstoss 34:hirnwelle 40:gruselschrei', null, 'Weiss, dass es nichts weiss. Vor allem nicht, wo die andere Socke ist.'),
   mon(49, 'kissi', 'Kissi', 'Kissen', ['psycho'], [55, 35, 55, 60, 35], 180, 60, '1:rempler 1:schlaflied 9:gedankenstoss 16:verschnaufer 23:hirnwelle', ['albtraum', 30], 'Ein Kissen, das selbst ständig einschläft. Wer es knuddelt, träumt schön.'),
   mon(50, 'albtraum', 'Albtraum', 'Traumwolke', ['psycho', 'geist'], [85, 55, 75, 110, 65], 55, 160, '1:gedankenstoss 1:schlaflied 16:verschnaufer 23:hirnwelle 30:spukball 36:albdruck 42:gruselschrei', null, 'Aus dem zerrissenen Kissen quellen dunkle Träume. Fürchtet sich vor dem Wecker.'),
-  mon(51, 'nebling', 'Nebling', 'Nebelwicht', ['geist', 'wasser'], [55, 40, 50, 80, 70], 110, 95, '1:spritzer 1:schattenstoss 14:staubwolke 20:spukball 26:wasserschwall 33:flutwelle', null, 'Eine Nebelschwade mit Augen. Kitzelt Wanderer im Nacken und kichert dann.'),
-  mon(52, 'orakli', 'Orakli', 'Glaskugel', ['psycho', 'glitzer'], [60, 35, 70, 95, 60], 90, 105, '1:funkelstrahl 1:wirrblick 14:glanzpolitur 20:gedankenstoss 27:hirnwelle 34:discokugel', null, 'Sagt die Zukunft voraus. Meistens das Wetter von gestern.'),
+  mon(51, 'nebling', 'Nebling', 'Nebelwicht', ['geist', 'wasser'], [55, 40, 50, 80, 70], 110, 95, '1:spritzer 1:schattenstoss 14:staubwolke 20:spukball 26:wasserschwall 33:flutwelle', ['nebulor', 34], 'Eine Nebelschwade mit Augen. Kitzelt Wanderer im Nacken und kichert dann.'),
+  mon(52, 'orakli', 'Orakli', 'Glaskugel', ['psycho', 'glitzer'], [60, 35, 70, 95, 60], 90, 105, '1:funkelstrahl 1:wirrblick 14:glanzpolitur 20:gedankenstoss 27:hirnwelle 34:discokugel', ['orakulon', 34], 'Sagt die Zukunft voraus. Meistens das Wetter von gestern.'),
   mon(53, 'schraubi', 'Schraubi', 'Schraube', ['stahl'], [45, 60, 70, 30, 40], 170, 62, '1:rempler 1:panzern 8:schraubhieb 15:stahlhaut 21:eisenfaust', ['bohrox', 28], 'Eine lockere Schraube. Dreht durch, wenn man sie in die falsche Richtung dreht.'),
   mon(54, 'bohrox', 'Bohrox', 'Bohrkäfer', ['stahl', 'boden'], [75, 100, 110, 45, 55], 60, 155, '1:schraubhieb 1:panzern 15:stahlhaut 21:eisenfaust 28:buddelhieb 34:erdstoss 40:bohrstoss', null, 'Bohrt sich durch Fels wie durch Butter. Die Bergleute von Grubenau lieben es.'),
   mon(55, 'pilzling', 'Pilzling', 'Pilzkind', ['pflanze', 'gift'], [50, 45, 55, 55, 35], 180, 60, '1:rempler 1:giftdorn 7:blatthieb 13:sporenwolke 19:saugranke', ['fungor', 26], 'Wächst über Nacht. Wer an seinem Hut schnuppert, muss drei Tage niesen.'),
-  mon(56, 'fungor', 'Fungor', 'Pilzriese', ['pflanze', 'gift'], [85, 75, 85, 85, 40], 60, 150, '1:blatthieb 1:giftdorn 13:sporenwolke 19:saugranke 26:pilzhieb 32:schlammwurf 38:bluetensturm', null, 'Unter seinem Hut ist es immer feucht und schattig. Schnecken halten dort Mittagsschlaf.')
+  mon(56, 'fungor', 'Fungor', 'Pilzriese', ['pflanze', 'gift'], [85, 75, 85, 85, 40], 60, 150, '1:blatthieb 1:giftdorn 13:sporenwolke 19:saugranke 26:pilzhieb 32:schlammwurf 38:bluetensturm', null, 'Unter seinem Hut ist es immer feucht und schattig. Schnecken halten dort Mittagsschlaf.'),
+  // --- Version 1.3: Animoras der neuen Routen, der Siegerstrasse und der Liga (Schnippi, das Scheren-Animora, ist Plastik/Stahl) ---
+  mon(57, 'schnippi', 'Schnippi', 'Scherchen', ['plastik', 'stahl'], [40, 55, 45, 30, 60], 190, 62, '1:schnipp 1:wedler 7:blitzstart 12:scherenhieb 15:haarschnitt 17:schleifen 22:kneifzange', ['schnappox', 24], 'Eine kleine Schere mit Plastikgriffen und Klingen aus Stahl. Will alles kürzen: Gras, Haare, Schnürsenkel.'),
+  mon(58, 'schnappox', 'Schnappox', 'Schneider', ['plastik', 'stahl'], [65, 95, 90, 45, 70], 75, 150, '1:schnipp 1:wedler 7:blitzstart 12:scherenhieb 15:haarschnitt 17:schleifen 22:kneifzange 24:stahlhaut 30:eisenfaust 36:nietenhagel 42:klingenhieb', null, 'Schneidet Stoff, Blech und dumme Sprüche. Seine Klingen schleift es jeden Abend am Mondlicht.'),
+  mon(59, 'doesli', 'Dösli', 'Blechdose', ['stahl'], [45, 50, 70, 30, 35], 190, 62, '1:rempler 1:panzern 7:schraubhieb 13:nietenhagel 19:stahlhaut 24:eisenfaust', ['blechor', 26], 'Eine verbeulte Dose, die jemand liegen gelassen hat. Scheppert beim Laufen und hasst Dosenöffner.'),
+  mon(60, 'blechor', 'Blechor', 'Ritterdose', ['stahl', 'kampf'], [75, 95, 115, 45, 50], 60, 160, '1:rempler 1:panzern 7:schraubhieb 13:nietenhagel 19:stahlhaut 24:eisenfaust 26:handkante 32:kneifzange 38:klingenhieb 44:bohrstoss', null, 'Ein Ritter aus Dosen. Sein Schild ist ein Deckel, sein Schwert ein Dosenöffner. Zerdrückt Plastik wie nichts.'),
+  mon(61, 'stachli', 'Stachli', 'Heckenigel', ['pflanze'], [60, 65, 70, 55, 60], 120, 110, '1:rempler 1:knurrer 7:blatthieb 13:klettenwurf 19:dornensalve 25:saugranke 31:wuchtstoss 37:bluetensturm', null, 'Seine Stacheln sind kleine Zweige, die im Frühling blühen. Wer es streichelt, braucht eine Pinzette.'),
+  mon(62, 'wuschel', 'Wuschel', 'Staubwelpe', ['normal'], [45, 45, 40, 35, 55], 255, 50, '1:rempler 1:wedler 5:gebell 9:zubeisser 14:leinenhieb 19:apportieren', ['zottelux', 20], 'Entsteht unter Betten aus Staub und Hundehaaren. Niest, wenn man es streichelt.'),
+  mon(63, 'zottelux', 'Zottelux', 'Zottelhund', ['normal'], [85, 80, 75, 55, 65], 90, 140, '1:rempler 1:wedler 5:gebell 9:zubeisser 14:leinenhieb 19:apportieren 20:kampfschrei 26:wuchtstoss 34:baerenhug', null, 'Niemand hat je seine Augen gesehen. Es findet trotzdem jeden Ball und jede Wurst.'),
+  mon(64, 'summsi', 'Summsi', 'Hummel', ['kaefer', 'flug'], [40, 40, 40, 40, 60], 255, 50, '1:pieker 1:summton 6:knabberer 10:boee 13:blitzstart 15:giftdorn', ['brummbar', 18], 'Zu rund zum Fliegen, sagt die Wissenschaft. Summsi hat das nie gelesen.'),
+  mon(65, 'brummbar', 'Brummbar', 'Bienenbär', ['kaefer', 'flug'], [80, 85, 75, 55, 60], 90, 140, '1:pieker 1:summton 6:knabberer 10:boee 13:blitzstart 15:giftdorn 18:schwingenhieb 24:ameisenheer 30:wuchtstoss 36:sturzflug', null, 'Halb Biene, halb Bär und ganz verrückt nach Honig. Brummt so tief, dass Fenster klirren.'),
+  mon(66, 'kleckso', 'Kleckso', 'Klecks', ['gift'], [45, 35, 45, 55, 50], 190, 60, '1:rempler 1:wirrblick 7:giftdorn 12:tintenstrahl 18:schlammwurf 22:stinksocke', ['schmierax', 24], 'Ein Tintenklecks mit eigenem Kopf. Hinterlässt Spuren auf Teppichen, Hausaufgaben und Nasen.'),
+  mon(67, 'schmierax', 'Schmierax', 'Sprayer', ['gift', 'wasser'], [80, 60, 70, 95, 65], 75, 150, '1:rempler 1:wirrblick 7:giftdorn 12:tintenstrahl 18:schlammwurf 24:wasserschwall 30:stinksocke 36:guesellawine 42:flutwelle', null, 'Besprüht nachts Mauern mit seinem Namen. Schreibt ihn jedes Mal falsch.'),
+  mon(68, 'funzel', 'Funzel', 'Kerzlein', ['feuer', 'geist'], [40, 35, 40, 60, 55], 150, 70, '1:zuendler 1:buh 9:schattenstoss 15:funkentanz 21:spukball 26:kettenrassel', ['lampyr', 30], 'Eine Kerze, die sich vor der Dunkelheit fürchtet. Flackert, wenn jemand "Buh" sagt.'),
+  mon(69, 'lampyr', 'Lampyr', 'Spuklampe', ['feuer', 'geist'], [65, 50, 70, 110, 85], 60, 160, '1:zuendler 1:buh 9:schattenstoss 15:funkentanz 21:spukball 30:kettenrassel 36:glutregen 42:gruselschrei', null, 'Hängt in verlassenen Sälen und zündet sich selbst an. Wer ihr folgt, landet selten zu Hause.'),
+  mon(70, 'wolkli', 'Wolkli', 'Wölkchen', ['flug', 'wasser'], [45, 30, 40, 55, 55], 180, 60, '1:spritzer 1:boee 8:staubwolke 14:regenguss 20:wasserschwall 25:federsturm', ['gewittor', 28], 'Regnet immer genau dort, wo jemand Wäsche aufgehängt hat. Meint es nicht böse.'),
+  mon(71, 'gewittor', 'Gewittor', 'Gewitter', ['flug', 'elektro'], [75, 55, 70, 105, 90], 60, 160, '1:spritzer 1:boee 8:staubwolke 14:regenguss 20:wasserschwall 28:blitzschlag 34:federsturm 40:donnerkeil', null, 'Grollt schon Stunden vor dem Kampf. Seine Blitze treffen fast immer – nur nie den Blitzableiter.'),
+  mon(72, 'tapsi', 'Tapsi', 'Pingukind', ['eis'], [50, 45, 50, 45, 40], 180, 62, '1:rempler 1:wedler 6:schneeball 12:eiszapfen 18:spritzer 23:eishauch', ['frackel', 26], 'Rutscht mehr, als es läuft. Trägt seinen Schal auch im Sommer, sicher ist sicher.'),
+  mon(73, 'frackel', 'Frackel', 'Frackvogel', ['eis', 'wasser'], [85, 75, 85, 85, 70], 60, 160, '1:rempler 1:wedler 6:schneeball 12:eiszapfen 18:spritzer 23:eishauch 26:wasserschwall 32:frostbiss 38:flutwelle 44:eissturm', null, 'Immer im Frack, immer höflich. Verbeugt sich vor jedem Kampf und fährt dann eiskalt Schlittschuh.'),
+  mon(74, 'knolli', 'Knolli', 'Kartoffel', ['boden', 'pflanze'], [55, 50, 60, 35, 25], 200, 60, '1:rempler 1:panzern 7:buddelhieb 13:saugranke 19:schlammbad 24:erdstoss', ['roestor', 28], 'Schläft am liebsten im warmen Acker. Wer es ausgräbt, bekommt einen sehr müden Blick.'),
+  mon(75, 'roestor', 'Röstor', 'Röstigolem', ['boden', 'feuer'], [90, 95, 100, 60, 35], 60, 160, '1:rempler 1:panzern 7:buddelhieb 13:saugranke 19:schlammbad 24:erdstoss 28:flammenbiss 34:grillparty 40:felslawine 46:lavaflut', null, 'Aussen knusprig, innen heiss. Die ganze Bergregion streitet, wer es zuerst gebraten hat.'),
+  mon(76, 'magno', 'Magno', 'Magnet', ['stahl', 'elektro'], [40, 45, 65, 60, 45], 150, 75, '1:rempler 1:zapper 9:schraubhieb 15:magnetzug 21:laehmfunke 26:blitzschlag', ['magnatron', 30], 'Zieht Schrauben, Schlüssel und Löffel an. Mag Kühlschränke und klebt stundenlang daran.'),
+  mon(77, 'magnatron', 'Magnatron', 'Magnetbot', ['stahl', 'elektro'], [75, 70, 110, 110, 60], 55, 165, '1:rempler 1:zapper 9:schraubhieb 15:magnetzug 21:laehmfunke 26:blitzschlag 30:stahlhaut 36:nietenhagel 42:donnerkeil', null, 'Um seinen Kopf kreist alles, was aus Eisen ist. In seiner Nähe spinnen Kompasse und Velocomputer.'),
+  mon(78, 'ballo', 'Ballo', 'Ballonhund', ['plastik', 'flug'], [45, 40, 35, 50, 65], 170, 62, '1:rempler 1:boee 7:knisterhieb 13:luftpolster 19:ballonknall 24:schwingenhieb', ['zeppox', 27], 'Ein Hund aus Luftballons. Quietscht beim Laufen und hat panische Angst vor Kakteen.'),
+  mon(79, 'zeppox', 'Zeppox', 'Luftschiff', ['plastik', 'flug'], [95, 60, 65, 85, 70], 60, 155, '1:rempler 1:boee 7:knisterhieb 13:luftpolster 19:ballonknall 27:schwingenhieb 33:plastikregen 39:sturzflug', null, 'Schwebt gemächlich über die Täler. In seiner Gondel reisen Ballos mit, die noch nicht fliegen können.'),
+  mon(80, 'murmel', 'Murmel', 'Glasmurmel', ['gestein', 'glitzer'], [40, 45, 65, 50, 45], 170, 65, '1:rempler 1:funkelstrahl 8:kieselwurf 14:blendwerk 20:steinschlag 26:glanzpolitur', ['kristallo', 32], 'Rollt Hänge hinunter und kichert dabei. Kinder tauschen es gegen drei gewöhnliche Murmeln.'),
+  mon(81, 'kristallo', 'Kristallo', 'Kristall', ['gestein', 'glitzer'], [70, 85, 115, 100, 55], 50, 170, '1:rempler 1:funkelstrahl 8:kieselwurf 14:blendwerk 20:steinschlag 26:glanzpolitur 32:felslawine 38:glitzerbombe 44:felsrolle', null, 'Wächst tausend Jahre lang im Berg. In seinem Kern glimmt ein Licht, das nie ausgeht.'),
+  mon(82, 'wurmli', 'Wurmli', 'Drachwurm', ['drache', 'boden'], [55, 70, 55, 45, 45], 45, 120, '1:krallenhieb 1:staubwolke 10:buddelhieb 18:drachenodem 26:erdstoss 32:drachenklaue', ['lindwurm', 38], 'Ein Drache, der noch im Boden steckt. Streckt jedem die Zunge heraus, der vorbeigeht.', { growth: 'slow' }),
+  mon(83, 'lindwurm', 'Lindwurm', 'Erddrache', ['drache', 'boden'], [100, 115, 90, 80, 65], 20, 220, '1:krallenhieb 1:staubwolke 10:buddelhieb 18:drachenodem 26:erdstoss 32:drachenklaue 38:fallgrube 44:drachensturm 50:urgewalt', null, 'Hat keine Flügel und braucht keine. Wo es sich durch den Berg windet, entstehen neue Höhlen.', { growth: 'slow' }),
+  mon(84, 'nebulor', 'Nebulor', 'Nebelriese', ['geist', 'eis'], [80, 55, 70, 110, 80], 50, 170, '1:spritzer 1:schattenstoss 14:staubwolke 20:spukball 26:wasserschwall 33:flutwelle 34:eishauch 40:gruselschrei 46:eissturm', null, 'Ein Nebel, der zu Eis gefriert, wenn er wütend wird. Im Moor erzählt man sich, er sei so gross wie der Kirchturm.'),
+  mon(85, 'orakulon', 'Orakulon', 'Wahrsager', ['psycho', 'glitzer'], [85, 45, 85, 125, 75], 45, 175, '1:funkelstrahl 1:wirrblick 14:glanzpolitur 20:gedankenstoss 27:hirnwelle 34:geistesblitz 40:glitzerbombe 46:albdruck', null, 'Kennt die Zukunft und verrät sie niemandem. Lächelt nur wissend, kurz bevor etwas schiefgeht.'),
+  mon(86, 'schlundor', 'Schlundor', 'Schlund', ['boden', 'geist'], [100, 110, 90, 85, 35], 30, 200, '1:staubwolke 1:schattenstoss 10:buddelhieb 18:verschlinger 24:erdstoss 30:abgrund 36:gruselschrei 42:fallgrube 48:urgewalt', null, 'Ein Loch mit Zähnen. Was hineinfällt, hört man lange fallen. Ein Aufprall wurde nie gehört.', { idle: 'none' }),
+  // Das Animora der Endgegnerin (Mama des Rivalen). In freier Wildbahn extrem selten.
+  mon(87, 'mamabaer', 'Mamabär', 'Bärenmama', ['normal', 'kampf'], [115, 120, 100, 70, 80], 10, 240, '1:rempler 1:gebell 1:handkante 20:kampfschrei 30:kniestoss 38:baerenhug 44:nudelholz 50:urgewalt 55:standpauke', null, 'Die stärkste Mama der Welt. Schützt ihre Jungen mit Nudelholz und fester Umarmung.', { growth: 'slow' }),
 ];
 
 // Zusätzliche Attacken der Version 1.2, einsortiert nach Level (schwache früh, starke spät).
@@ -281,7 +325,7 @@ const EXTRA = {
   bodenlos: '14:buh 21:fallgrube', kaesli: '15:kaesefuesse', fonduro: '15:kaesefuesse 25:raclette', stempli: '10:mahnung 16:locherhieb', paragraf: '10:mahnung 16:locherhieb 27:tackersalve',
   glimmi: '9:blendwerk', discora: '9:blendwerk 20:stroboskop 26:glitzerbombe', spukel: '8:buh 16:kettenrassel', lakengraf: '8:buh 16:kettenrassel',
   hirnix: '10:kopfkino 17:pendelblick', geniux: '10:kopfkino 17:pendelblick', schlinger: '12:stinksocke', wuergon: '12:stinksocke 31:schwitzgriff',
-  zwickel: '13:luftboxen 19:schwitzgriff 25:wasserbombe', scherox: '13:luftboxen 19:schwitzgriff 25:wasserbombe', drakling: '14:hortgier', drakor: '14:hortgier 30:federsturm',
+  zwickel: '13:luftboxen 19:schwitzgriff 25:wasserbombe', scherox: '13:luftboxen 19:schwitzgriff 25:wasserbombe 33:kneifzange', drakling: '14:hortgier', drakor: '14:hortgier 30:federsturm',
   ramboss: '36:luftboxen 44:nietenhagel', socki: '5:buh 12:stinksocke', sockrates: '5:buh 12:stinksocke 31:kopfkino', kissi: '13:pendelblick 20:kopfkino', albtraum: '13:pendelblick 20:kopfkino 33:kettenrassel',
   nebling: '8:buh 17:regenguss', orakli: '8:blendwerk 17:pendelblick 30:glitzerbombe', schraubi: '12:nietenhagel', bohrox: '12:nietenhagel 31:fallgrube',
   pilzling: '10:klettenwurf 16:heuschnupfen', fungor: '10:klettenwurf 16:heuschnupfen'
@@ -399,7 +443,40 @@ const trainers = [
   tr('gruft1', 'Wächter', 'Erz', 'leader', 'tr_leader', [['bohrox', 39], ['grabator', 39], ['panzerit', 40]], 1500, '', 'Du stehst fest. Die erste Prüfung ist bestanden.', '', { sight: 0 }),
   tr('gruft2', 'Wächter', 'Sturm', 'leader', 'tr_leader', [['federix', 40], ['voltigo', 40], ['scherox', 41]], 1500, '', 'Du schlägst hart. Die zweite Prüfung ist bestanden.', '', { sight: 0 }),
   tr('gruft3', 'Wächter', 'Glut', 'leader', 'tr_leader', [['vulkanis', 41], ['drakor', 41], ['wuergon', 42]], 2000, '', 'Du siegst. Die dritte Prüfung ist bestanden.', '', { sight: 0 }),
-  tr('stempel', 'Chef', 'Dr. Stempel', 'stempel', 'tr_stempel', [['paragraf', 27], ['discora', 28], ['drakling', 29], ['paragraf', 31]], 5000, 'Ich bin Dr. Stempel, Amtsleiter von Amtshausen und Leiter dieser Arena.\n\nIhr Antrag auf einen Arenakampf wurde nach nur drei Jahren genehmigt. Bitte hier unterschreiben. Und hier. Und jetzt: Kampf!', 'Unerhört! Das... das stempele ich Ihnen ab. GENEHMIGT!', 'Sie halten nun alle fünf Medaillen. Damit sind Sie amtlich beglaubigter LEINENMEISTER. Herzlichen Glückwunsch!', { sight: 0, items: [{ item: 'supertrank', n: 1 }] })
+  tr('stempel', 'Chef', 'Dr. Stempel', 'stempel', 'tr_stempel', [['paragraf', 27], ['discora', 28], ['drakling', 29], ['paragraf', 31]], 5000, 'Ich bin Dr. Stempel, Amtsleiter von Amtshausen und Leiter dieser Arena.\n\nIhr Antrag auf einen Arenakampf wurde nach nur drei Jahren genehmigt. Bitte hier unterschreiben. Und hier. Und jetzt: Kampf!', 'Unerhört! Das... das stempele ich Ihnen ab. GENEHMIGT!', 'Sie halten nun alle fünf Medaillen. Damit sind Sie amtlich beglaubigter LEINENMEISTER. Herzlichen Glückwunsch!', { sight: 0, items: [{ item: 'supertrank', n: 1 }] }),
+  // --- Version 1.3: Trainer der fünf Zwischenrouten (Level steigen sanft: nie mehr als 5 über der Etappe davor) ---
+  tr('n2a', 'Hundefan', 'Bea', 'girl', 'tr_girl', [['wuschel', 9], ['wuschel', 10]], 240, 'Sitz! Platz! Kampf!', 'Aus! Pfui! Na gut, du hast gewonnen.', 'Wuschel findet man hier im hohen Gras. Sie haaren fürchterlich.'),
+  tr('n2b', 'Käferfan', 'Linus', 'kid', 'tr_boy', [['summsi', 9], ['krabbli', 9], ['krabbli', 10]], 230, 'Guck mal, was ich alles gefangen habe!', 'Jetzt sind alle müde.', 'Summsi sind zu rund zum Fliegen. Sie tun es trotzdem.'),
+  tr('n2c', 'Wanderer', 'Gustav', 'man', 'tr_worker', [['nagri', 10], ['piepsel', 10]], 260, 'Der Wiesenpfad ist der schönste Weg der Welt. Und der kämpferischste!', 'Die Aussicht ist trotzdem schön.', 'Weiter nördlich beginnt der Knisterweg nach Tupperwil.'),
+  tr('n2d', 'Näherin', 'Nadja', 'woman', 'tr_girl', [['schnippi', 10], ['tuetli', 11]], 300, 'Schnipp, schnapp! Mein Schnippi schneidet alles zu!', 'Verschnitten ...', 'Schnippi hat Griffe aus Plastik und Klingen aus Stahl. Stahl ist stark gegen Plastik, Gestein, Eis und Glitzer.'),
+  tr('n3a', 'Gärtner', 'Anton', 'worker', 'tr_worker', [['stachli', 13], ['pilzling', 13], ['stachli', 14]], 380, 'Betreten der Hecken verboten! Kämpfen erlaubt!', 'Da ist mir was über den Kopf gewachsen.', 'In den Hecken wohnen Stachli. Fass sie besser nicht an.'),
+  tr('n3b', 'Coiffeuse', 'Rosi', 'woman', 'tr_girl', [['schnippi', 14], ['schnippi', 14]], 400, 'Waschen, schneiden, verlieren! Der Nächste, bitte!', 'Oh je. Die Frisur sitzt nicht.', 'Im Rasthaus gleich nebenan pflegen sie deine Animoras gesund.'),
+  tr('n3c', 'Maler', 'Pablo', 'man', 'tr_worker', [['kleckso', 13], ['kleckso', 15]], 420, 'Halt still! Du bist mein nächstes Kunstwerk!', 'Verkleckst.', 'Kleckso spritzt Tinte ins Gesicht. Dann trifft man kaum noch.'),
+  tr('n3d', 'Teenie', 'Yara', 'teen', 'tr_teen', [['doesli', 14], ['summsi', 14], ['wuschel', 15]], 410, 'In diesem Heckenlabyrinth kenne nur ich mich aus!', 'Okay, du kennst dich auch aus.', 'Hinter den Hecken liegt Route 3, dann kommt Grubenau.'),
+  tr('n4a', 'Mineur', 'Franz', 'digger', 'tr_digger', [['murmel', 19], ['kiesling', 20], ['knolli', 20]], 600, 'Am Geröllhang rollt alles bergab. Du auch!', 'Jetzt bin ich selber gerollt.', 'Murmeln entwickeln sich spät, aber dann glitzert der ganze Berg.'),
+  tr('n4b', 'Bäuerin', 'Trudi', 'senn', 'tr_senn', [['knolli', 20], ['knolli', 21]], 620, 'Hände weg von meinen Kartoffeln!', 'Na gut. Nimm dir eine.', 'Aus einem Knolli wird mit Level 28 ein Röstor. Aussen knusprig, innen heiss.'),
+  tr('n4c', 'Tüftler', 'Edi', 'worker', 'tr_worker', [['magno', 21], ['schraubi', 21]], 650, 'Achtung, mein Magno zieht dir den Gürtel aus!', 'Kurzschluss.', 'Magno klebt an allem, was aus Eisen ist. Auch an anderen Animoras.'),
+  tr('n4d', 'Hundefan', 'Ben', 'boy', 'tr_boy', [['zottelux', 21], ['brummbar', 22]], 680, 'Mein Zottelux sieht nichts. Aber es riecht, dass du verlierst!', 'Es hat sich wohl verrochen.', 'Oben am Alpsteig liegt Schnee. Zieh dich warm an.'),
+  tr('n5a', 'Ballonfan', 'Pia', 'girl', 'tr_girl', [['ballo', 25], ['ballo', 26], ['wolkli', 26]], 820, 'Meine Animoras sind federleicht. Dich blasen wir einfach weg!', 'Pffffft. Die Luft ist raus.', 'Plastik fängt im Feuer an zu brennen und zerbröselt im Wasser zu Mikroplastik. Pass auf deine Ballos auf.'),
+  tr('n5b', 'Eisläufer', 'Sven', 'teen', 'tr_teen', [['tapsi', 25], ['frackel', 27]], 860, 'Auf dem Eis bin ich unschlagbar. Neben dem Eis eigentlich auch!', 'Ausgerutscht.', 'Tapsi werden mit Level 26 zu Frackel. Dann tragen sie Fliege.'),
+  tr('n5c', 'Imker', 'Hugo', 'man', 'tr_worker', [['brummbar', 26], ['brummbar', 27], ['panzerit', 27]], 880, 'Psst! Meine Bienen schlafen. Jetzt nicht mehr. Kampf!', 'Die sind aber sauer auf mich.', 'Im Rasthaus am Wolkensteig gibt es heissen Tee. Und Heilung.'),
+  tr('n5d', 'Pilotin', 'Amelie', 'woman', 'tr_girl', [['wolkli', 27], ['zeppox', 28]], 920, 'Bitte anschnallen, wir starten zum Kampf!', 'Notlandung.', 'Hinter dem Wolkensteig führt Route 5 hinunter nach Amtshausen.'),
+  tr('n6a', 'Nachtwächter', 'Kuno', 'oldman', 'tr_worker', [['funzel', 30], ['lampyr', 31]], 1200, 'Hört, ihr Leut, und lasst euch sagen: Hier wird jetzt gekämpft!', 'Mir ist das Licht ausgegangen.', 'Am Laternenweg brennen die Lampen Tag und Nacht. Dahinter beginnt der Nebel.'),
+  tr('n6b', 'Sprayer', 'Dario', 'punk', 'tr_teen', [['schmierax', 30], ['gueselmob', 31]], 1180, 'Die Wand da ist mein Meisterwerk. Und du bist die Unterschrift!', 'Übermalt.', 'Schmierax schreibt seinen Namen überall hin. Immer falsch.'),
+  tr('n6c', 'Coiffeur', 'Enzo', 'man', 'tr_worker', [['zottelux', 31], ['schnappox', 31]], 1250, 'Ihr Haar! Furchtbar! Das schneiden wir im Kampf zurecht!', 'Mamma mia. Mein Kamm ist gebrochen.', 'Mein Meister Figaro frisiert in der ANIMORA-LIGA. Er schneidet schneller als sein Schatten.'),
+  tr('n6d', 'Gärtnerin', 'Flora', 'senn', 'tr_senn', [['stachli', 31], ['fungor', 32]], 1300, 'Meine Hecken sind in Form. Bist du es auch?', 'Zurückgestutzt.', 'Hinter dem Tor beginnt Route 6. Nimm die Laterne mit.'),
+  // --- Siegerstrasse: die letzten Trainer vor der Liga ---
+  tr('sieg1', 'Ass', 'Mira', 'teen', 'tr_teen', [['gewittor', 34], ['frackel', 34], ['blechor', 35]], 1800, 'Nur die Besten kommen bis hierher. Und die Allerbesten an mir vorbei!', 'Du gehörst wohl dazu.', 'Die Liga hat vier Meister. Und dann kommt noch jemand.'),
+  tr('sieg2', 'Ass', 'Thore', 'man', 'tr_worker', [['roestor', 34], ['magnatron', 35], ['kristallo', 35]], 1850, 'Sechs Medaillen? Zeig mal, ob sie echt sind!', 'Echt. Eindeutig echt.', 'Im Rasthaus am Ende der Strasse kannst du dich ausruhen.'),
+  tr('sieg3', 'Drachenfan', 'Ilja', 'boy', 'tr_boy', [['wurmli', 35], ['drakling', 35], ['wurmli', 36]], 1900, 'Drachen sind die Stärksten! Auch die, die noch im Boden stecken!', 'Sie müssen noch wachsen.', 'Wurmli wird erst mit Level 38 zum Lindwurm. Geduld.'),
+  tr('sieg4', 'Ass', 'Greta', 'medium', 'tr_medium', [['lampyr', 35], ['nebulor', 36], ['orakulon', 36]], 1950, 'Mein Orakulon wusste, dass du kommst. Es hat mir aber nicht gesagt, wie es ausgeht.', 'Jetzt weiss ich es.', 'Meisterin Lin kämpft mit Drachen und Geistern. Glitzer und Eis helfen.'),
+  tr('sieg5', 'Veteranin', 'Olga', 'leader', 'tr_leader', [['vulkanis', 36], ['hydrax', 36], ['waldkron', 37]], 2200, 'Ich habe die Liga dreimal fast gewonnen. Fast! An mir kommst du nicht vorbei.', 'Viermal fast.', 'Am Ende der Liga wartet nicht, wen du erwartest.'),
+  // --- Die Animora-Liga: vier Meister, dann der Rivale ... und seine Mama ---
+  tr('liga1', 'Meister', 'Figaro', 'figaro', 'tr_figaro', [['zottelux', 35], ['blechor', 35], ['bohrox', 36], ['schnappox', 36], ['scherox', 37]], 4000, 'Willkommen im Salon Figaro! Ich bin der Meister der scharfen Klingen.\n\nSchnipp, schnapp, und der Kampf ist ab!', 'Mamma mia! Meine schöne Frisur!', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 1 }] }),
+  tr('liga2', 'Meisterin', 'Frieda', 'frieda', 'tr_frieda', [['frackel', 37], ['glaziel', 37], ['hydrax', 38], ['nebulor', 38], ['schmierax', 39]], 4500, 'Ahoi! Kapitänin Frieda, Meisterin von Eis und Wasser.\n\nBei mir geht jeder baden. Kalt.', 'Mann über Bord – und das bin ich.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 1 }] }),
+  tr('liga3', 'Meister', 'Volt', 'volt', 'tr_volt', [['voltigo', 39], ['bohrox', 39], ['discora', 40], ['magnatron', 40], ['gewittor', 41]], 5000, 'Ich bin Volt, Meister von Stahl und Strom.\n\nMeine Maschinen laufen wie geschmiert. Du gleich nicht mehr.', 'Sicherung durchgebrannt.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 2 }] }),
+  tr('liga4', 'Meisterin', 'Lin', 'lin', 'tr_lin', [['lakengraf', 41], ['sockrates', 41], ['lindwurm', 42], ['drakor', 42], ['schlundor', 43]], 5500, 'Ich bin Lin. Drachen und Geister folgen mir aufs Wort.\n\nHinter mir wartet nur noch einer. Aber an mir kommt niemand vorbei.', 'Die Drachen verneigen sich. Geh.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 2 }] }),
+  tr('mama', 'Mama von', '{RIVAL}', 'mama', 'tr_mama', [['zottelux', 45], ['brummbar', 45], ['frackel', 46], ['kristallo', 46], ['lindwurm', 47], ['mamabaer', 48]], 12000, '', 'Na also. Geht doch. Du bist wirklich gut, Kind.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 3 }] }),
 ];
 
 const has = g => [{ k: 'hasBadge', gym: g }];
@@ -409,7 +486,8 @@ const shops = [
   { id: 'shop_grubenau', name: 'Kramladen Grubenau', stock: [{ item: 'leine' }, { item: 'starkleine' }, { item: 'supertrank' }, { item: 'allheiler' }, { item: 'beleber' }, { item: 'hundepfeife' }, { item: 'leckerli' }, { item: 'duftspray' }, { item: 'heimleine' }, { item: 'profileine', cond: has('gym3') }] },
   { id: 'shop_kaesingen', name: 'Käselädeli Käsingen', stock: [{ item: 'kraftriegel' }, { item: 'starkleine' }, { item: 'profileine' }, { item: 'kaeseschnitte' }, { item: 'supertrank' }, { item: 'allheiler' }, { item: 'beleber' }, { item: 'leckerli' }, { item: 'heimleine' }, { item: 'hypertrank', cond: has('gym4') }] },
   { id: 'shop_nebelmoor', name: 'Nebelkrämer Nebelmoor', stock: [{ item: 'kraftriegel' }, { item: 'profileine' }, { item: 'hypertrank' }, { item: 'kaeseschnitte' }, { item: 'allheiler' }, { item: 'beleber' }, { item: 'hundepfeife' }, { item: 'leckerli' }, { item: 'duftspray' }, { item: 'heimleine' }, { item: 'topbeleber' }, { item: 'kraftfutter' }, { item: 'meisterleine', cond: has('gym6') }] },
-  { id: 'shop_amtshausen', name: 'Amtskiosk Amtshausen', stock: [{ item: 'kraftriegel' }, { item: 'profileine' }, { item: 'hypertrank' }, { item: 'kaeseschnitte' }, { item: 'allheiler' }, { item: 'beleber' }, { item: 'hundepfeife' }, { item: 'duftspray' }, { item: 'heimleine' }, { item: 'kraftfutter', cond: has('gym5') }, { item: 'meisterleine', cond: has('gym5') }] }
+  { id: 'shop_amtshausen', name: 'Amtskiosk Amtshausen', stock: [{ item: 'kraftriegel' }, { item: 'profileine' }, { item: 'hypertrank' }, { item: 'kaeseschnitte' }, { item: 'allheiler' }, { item: 'beleber' }, { item: 'hundepfeife' }, { item: 'duftspray' }, { item: 'heimleine' }, { item: 'kraftfutter', cond: has('gym5') }, { item: 'meisterleine', cond: has('gym5') }] },
+  { id: 'shop_liga', name: 'Liga-Kiosk', stock: [{ item: 'meisterleine' }, { item: 'hypertrank' }, { item: 'allheiler' }, { item: 'topbeleber' }, { item: 'kraftriegel' }, { item: 'beleber' }] },
 ];
 
 const party = [{ k: 'hasParty' }], noParty = 'Ohne ein eigenes Monster hast du in der Arena nichts verloren!';
@@ -441,14 +519,14 @@ const gyms = [
   {
     id: 'gym5', name: 'Arena von Amtshausen', map: 'arena5', leader: 'stempel', trainers: ['egli', 'ida'], badge: { name: 'Stempelmedaille', sprite: 'badge_stempel' },
     entryCond: has('gym4'), entryDenied: 'Am Eingang hängt ein Zettel: „Ohne Löchermedaille kein Termin.“', needTrainers: true, leaderDenied: 'Dr. Stempel: Sie waren noch nicht an Schalter 1 und Schalter 2. Bitte hinten anstellen.',
-    rewards: [{ k: 'giveItem', item: 'meisterleine', n: 1 }, { k: 'setFlag', flag: 'champion', value: true }],
-    winText: 'Dr. Stempel: Hiermit bescheinige ich amtlich: {PLAYER} ist LEINENMEISTER! Die Welt steht dir offen – und es gibt noch viele Monster anzuleinen.'
+    rewards: [{ k: 'giveItem', item: 'meisterleine', n: 1 }],
+    winText: 'Dr. Stempel: Hiermit bescheinige ich amtlich: {PLAYER} hat die Stempelmedaille verdient. Eine fehlt Ihnen noch – und dann wartet die ANIMORA-LIGA.'
   },
   {
     id: 'gym6', name: 'Arena von Nebelmoor', map: 'arena6', leader: 'selma', trainers: ['vera', 'kaspar'], badge: { name: 'Spukmedaille', sprite: 'badge_spuk' },
     entryCond: has('gym5'), entryDenied: 'Die Tür knarrt, geht aber nicht auf. Eine Stimme flüstert: „Erst die Stempelmedaille ...“', needTrainers: true, leaderDenied: 'Selma: Geduld. Erst mein Medium, dann mein Gespenst, dann ich.',
     rewards: [{ k: 'giveItem', item: 'hypertrank', n: 3 }, { k: 'setFlag', flag: 'spukmeister', value: true }],
-    winText: 'Selma: Die Spukmedaille. Sie leuchtet im Dunkeln – sehr praktisch, wenn man nachts aufs Klo muss. Du hast nun alle sechs Medaillen!'
+    winText: 'Selma: Die Spukmedaille. Sie leuchtet im Dunkeln – sehr praktisch, wenn man nachts aufs Klo muss.\n\nDu hast nun alle sechs Medaillen! Im Osten von Nebelmoor beginnt die SIEGERSTRASSE. An ihrem Ende wartet die ANIMORA-LIGA.'
   }
 ];
 
@@ -459,6 +537,7 @@ const quests = [
   { id: 'akte', name: 'Formular A38', desc: 'Finde das Formular auf Route 5 und bring es zum Amt.', rewards: [{ k: 'giveItem', item: 'meisterleine', n: 1 }] },
   { id: 'dojo', name: 'Kampfschule', desc: 'Besiege in der Kampfschule von Amtshausen drei Trainer hintereinander – ohne Pause dazwischen.', rewards: [{ k: 'giveItem', item: 'topbeleber', n: 2 }, { k: 'giveItem', item: 'kraftfutter', n: 1 }, { k: 'giveItem', item: 'goldknochen', n: 1 }] },
   { id: 'goldband', name: 'Das Goldband', desc: 'RAMBOSS fehlt das Goldband seines ersten Meisters. Folge den Hinweisen bis in die Gruft des Faustordens.', rewards: [{ k: 'giveItem', item: 'goldband', n: 1 }, { k: 'giveItem', item: 'kraftriegel', n: 2 }, { k: 'giveItem', item: 'goldknochen', n: 1 }] },
+  { id: 'liga', name: 'Die Animora-Liga', desc: 'Besiege in der Liga am Ende der Siegerstrasse die vier Meister – und wer auch immer danach noch kommt.', rewards: [{ k: 'giveItem', item: 'goldknochen', n: 3 }, { k: 'giveMoney', n: 20000 }] },
   { id: 'quiz', name: 'Das grosse Quiz', desc: 'Beantworte beim Quizmeister in Amtshausen drei Fragen richtig.', rewards: [{ k: 'giveItem', item: 'leckerli', n: 5 }, { k: 'giveMoney', n: 1000 }] },
   { id: 'socke', name: 'Die zweite Socke', desc: 'Ein Kind in Nebelmoor vermisst eine Socke. Leine ein SOCKI an und zeig es ihm.', rewards: [{ k: 'giveItem', item: 'profileine', n: 3 }, { k: 'giveMoney', n: 1500 }] },
   { id: 'velo', name: 'Das Velo', desc: 'Finde Lias Velo am Schrottpfad, sammle 5 Veloteile und bring alles in die Velowerkstatt von Tupperwil.', rewards: [] }
@@ -474,9 +553,9 @@ const meta = {
   songs: { title: 'title', wild: 'kampf_wild', trainer: 'kampf_trainer', leader: 'kampf_leiter', victory: 'sieg', evolution: 'evolution' },
   // Schwierigkeitsstufen: enemy = Faktor für Trainer-Level, exp/catch/money = Faktoren, loss = Geldverlust bei Niederlage, ai = dumb|normal|sharp
   difficulties: [
-    { id: 'leicht', name: 'DUMMER LOOSER', desc: 'Gegner sind schwächer, dein Team lernt schneller und Monster lassen sich leichter anleinen.', enemy: 0.85, exp: 1.5, catch: 1.5, money: 1.25, loss: 0, ai: 'dumb' },
+    { id: 'leicht', name: 'EINFACH', desc: 'Gegner sind schwächer, dein Team lernt schneller und Monster lassen sich leichter anleinen.', enemy: 0.85, exp: 1.5, catch: 1.5, money: 1.25, loss: 0, ai: 'dumb' },
     { id: 'mittel', name: 'MITTEL', desc: 'Die ausgewogene Standardstufe.', enemy: 1, exp: 1, catch: 1, money: 1, loss: 0.25, ai: 'normal' },
-    { id: 'schwer', name: 'EHRENLOSER ZOCKER', desc: 'Gegner sind stärker und schlauer, Niederlagen kosten das halbe Geld.', enemy: 1.12, exp: 0.9, catch: 0.8, money: 0.9, loss: 0.5, ai: 'sharp' }
+    { id: 'schwer', name: 'SCHWIERIG', desc: 'Gegner sind stärker und schlauer, Niederlagen kosten das halbe Geld.', enemy: 1.12, exp: 0.9, catch: 0.8, money: 0.9, loss: 0.5, ai: 'sharp' }
   ],
   testTeam: [{ species: 'glutwelp', level: 12 }, { species: 'quappel', level: 10 }]
 };

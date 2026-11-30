@@ -109,7 +109,7 @@ const World = {
   async run(fn) {
     World.lock++;
     try { await fn(); } catch (e) { console.error('Leinenmeister: Ablauf-Fehler', e); }
-    World.lock = Math.max(0, World.lock - 1); if (!World.lock) UI.hideMon(); World.refresh(); Input.clear();
+    World.lock = Math.max(0, World.lock - 1); if (!World.lock) { UI.hideMon(); UI.hidePortrait(); } World.refresh(); Input.clear();
   },
   page(e) { return (e.def.pages || []).find(p => Cond.all(p.if)) || null; },
   async runEnt(e, talk) {

@@ -65,7 +65,7 @@
     types: {
       title: 'Elementtypen', table: 'types', prefix: 'typ', label: t => t.name || '?',
       make: (id, name) => ({ id: id, name: name }),
-      fields: [{ k: 'name', label: 'Name', t: 'text' }, { k: 'immune', label: 'Immun gegen Status', t: 'statuslist' }, { k: 'thaws', label: 'Attacken tauen Frost auf', t: 'bool' },
+      fields: [{ k: 'name', label: 'Name', t: 'text' }, { k: 'immune', label: 'Immun gegen Status', t: 'statuslist' }, { k: 'hitStatus', label: 'Bekommt einen Status, wenn eine Attacke dieses Typs trifft', t: 'list', add: 'Regel', of: [{ k: 'type', label: 'Attacken-Typ', t: 'ref', ref: 'types' }, { k: 'status', label: 'Status', t: 'select', opts: () => Object.keys(STATUS).map(s => [s, STATUS[s].name]) }] }, { k: 'thaws', label: 'Attacken tauen Frost auf', t: 'bool' },
         { k: 'idle', label: 'Leerlauf der Monster', t: 'select', opts: () => Object.keys(MON_IDLE).filter(k => k).map(k => [k, MON_IDLE[k]]), def: 'breathe' }, { k: 'fx', label: 'Dauer-Effekt der Monster', t: 'select', opts: () => [['', 'keiner']].concat(Object.keys(MON_FX).filter(k => k && k !== 'none').map(k => [k, MON_FX[k]])), def: '' }],
       extra: form => { form.appendChild(edEl('div', { class: 'ed-h3', text: 'Typeneffektivität (Zeile greift Spalte an – Klick wechselt 1 → 2 → ½ → 0)' })); form.appendChild(Editor.typeMatrix()); }
     },

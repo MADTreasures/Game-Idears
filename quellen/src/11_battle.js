@@ -187,6 +187,7 @@ const Battle = {
     dmg *= move.type ? Data.typeFactor(move.type, Mon.types(D)) : 1;
     dmg *= rand == null ? 0.85 + Math.random() * 0.15 : rand;
     if (crit) dmg *= 1.5;
+    if (D.status === 'micro') dmg *= 1.25;      // zerbröseltes Plastik hält weniger aus
     return Math.max(1, Math.floor(dmg));
   },
   async doMove(side, idx) {
@@ -238,6 +239,15 @@ const Battle = {
     if (f > 1) await B.say('Das ist sehr effektiv!'); else if (f < 1) await B.say('Das ist nicht sehr effektiv...');
     if (D.status === 'freeze' && Data.type(move.type).thaws && D.hp > 0) { D.status = ''; await B.say(B.nm(o) + ' ist aufgetaut!'); }
     for (const ef of move.effects) await B.applyEffect(ef, side, move, dmg, false);
+    // Typ-Schwäche mit Folgen (DB.types[].hitStatus): z.B. PLASTIK fängt bei Feuer-Treffern Feuer und zerbröselt bei Wasser-Treffern zu Mikroplastik.
+    if (D.hp > 0 && !D.status && move.type) {
+      const ty = Mon.types(D);
+      for (const t of ty) {
+        const h = (Data.type(t).hitStatus || []).find(x => x.type === move.type); if (!h || !STATUS[h.status] || ty.some(x => (Data.type(x).immune || []).includes(h.status))) continue;
+        D.status = h.status; Sound.sfx(h.status === 'burn' ? 'burn' : 'stat_down');
+        await B.say(B.nm(o) + (h.status === 'burn' ? ' fängt Feuer! Es brennt!' : h.status === 'micro' ? ' weicht auf und zerbröselt zu Mikroplastik!' : ' ist jetzt ' + STATUS[h.status].name + '!')); break;
+      }
+    }
   },
   // Wendet einen Zusatzeffekt an. primary = Effekt einer Statusattacke (Fehlschlag wird gemeldet).
   async applyEffect(ef, side, move, dmg, primary) {
@@ -251,7 +261,7 @@ const Battle = {
       const sd = STATUS[ef.status]; if (sd.once) { if (B.onceSt.has(T)) { if (primary) await B.say(tn + ' lässt sich nicht noch einmal einschüchtern!'); return; } B.onceSt.add(T); }
       T.status = ef.status; if (ef.status === 'sleep') T.sleep = U.randInt(2, 4); else if (sd.turns) T.sleep = sd.turns; else if (sd.volatile) T.sleep = U.randInt(3, 5);
       Sound.sfx(ef.status === 'poison' ? 'poison' : ef.status === 'burn' ? 'burn' : ef.status === 'sleep' ? 'sleep' : 'stat_down');
-      await B.say(tn + ({ poison: ' wurde vergiftet!', burn: ' erleidet Verbrennungen!', para: ' ist paralysiert! Es kann eventuell nicht angreifen!', sleep: ' ist eingeschlafen!', freeze: ' wurde eingefroren!', blind: ' wird geblendet! Seine Attacken gehen oft daneben!', fear: ' bekommt es mit der Angst zu tun!', shake: ' erzittert! Es kann drei Runden nicht angreifen!' })[ef.status] || ' ist jetzt ' + ((STATUS[ef.status] || {}).name || ef.status) + '!');
+      await B.say(tn + ({ poison: ' wurde vergiftet!', burn: ' erleidet Verbrennungen!', para: ' ist paralysiert! Es kann eventuell nicht angreifen!', sleep: ' ist eingeschlafen!', freeze: ' wurde eingefroren!', blind: ' wird geblendet! Seine Attacken gehen oft daneben!', fear: ' bekommt es mit der Angst zu tun!', shake: ' erzittert! Es kann drei Runden nicht angreifen!', micro: ' zerbröselt zu Mikroplastik!' })[ef.status] || ' ist jetzt ' + ((STATUS[ef.status] || {}).name || ef.status) + '!');
     } else if (ef.k === 'stat') {
       if (T.hp <= 0) return; const cur = ts.stages[ef.stat]; if (cur == null) return; const n = ef.stages | 0;
       const nv = U.clamp(cur + n, -6, 6);
@@ -275,10 +285,10 @@ const Battle = {
     const B = Battle;
     for (const side of ['p', 'e']) {
       const m = B.mon(side); if (!Mon.alive(m)) continue;
-      if (m.status === 'poison' || m.status === 'burn') {
-        const d = Math.max(1, Math.floor(Mon.maxHp(m) / (m.status === 'poison' ? 8 : 16)));
-        Sound.sfx(m.status === 'poison' ? 'poison' : 'burn'); await B.blink(side); m.hp = Math.max(0, m.hp - d); await B.hpAnim(side);
-        await B.say(B.nm(side) + (m.status === 'poison' ? ' leidet unter der Vergiftung!' : ' leidet unter der Verbrennung!'));
+      if (m.status === 'poison' || m.status === 'burn' || m.status === 'micro') {
+        const d = Math.max(1, Math.floor(Mon.maxHp(m) / (m.status === 'burn' ? 16 : 8)));
+        Sound.sfx(m.status === 'poison' ? 'poison' : m.status === 'burn' ? 'burn' : 'rock'); await B.blink(side); m.hp = Math.max(0, m.hp - d); await B.hpAnim(side);
+        await B.say(B.nm(side) + (m.status === 'poison' ? ' leidet unter der Vergiftung!' : m.status === 'burn' ? ' leidet unter der Verbrennung!' : ' zerbröselt weiter zu Mikroplastik!'));
       }
     }
   },
@@ -600,7 +610,7 @@ const Battle = {
     else Gfx.ctx.drawImage(c, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
     if (calm) { const hf = Mon.hurtForm(m), fx = Battle.STATUS_FX[m.status] || (hf && hf.fx) || (m.teach ? 'twinkle' : '') || Mon.fxOf(spc); if (fx) Battle.monFx(fx, cx, by, w, c.height * sc, p ? 1 : 0); }      // Träger eines Lehr-Gegenstands (Goldband) funkeln
   },
-  STATUS_FX: { poison: 'bubble', burn: 'ember', para: 'spark', freeze: 'flake', sleep: 'zzz', blind: 'twinkle', fear: 'drip', shake: 'drip' },
+  STATUS_FX: { poison: 'bubble', burn: 'ember', para: 'spark', freeze: 'flake', sleep: 'zzz', blind: 'twinkle', fear: 'drip', shake: 'drip', micro: 'dust' },
   // Dauer-Effekte um ein Monster (MON_FX): cx = Mitte, by = Unterkante, w/h = Grösse des Bildes. Rein dekorativ.
   monFx(kind, cx, by, w, h, s) {
     const t = Engine.ticks + s * 41, R = Gfx.rect, top = by - h;

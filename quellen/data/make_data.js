@@ -1,7 +1,7 @@
 // Baut das komplette Projekt-JSON des Grundspiels aus Grafik-, Audio- und Inhaltsmodulen.
 'use strict';
 const tilesArt = require('../art/art_tiles.js'), charsArt = require('../art/art_chars.js'), monArt = require('../art/art_mon.js'), audio = require('../art/audio_data.js');
-const ART2 = ['art_tiles2', 'art_chars2', 'art_mon2a', 'art_mon2b', 'art_mon2c', 'art_ramboss', 'art_bike', 'art_mon3a', 'art_mon3b', 'art_mon3c', 'art_moor', 'art_expr1', 'art_expr2', 'art_expr3', 'art_expr4', 'art_krone'].filter(n => require('fs').existsSync(require('path').join(__dirname, '..', 'art', n + '.js'))).map(n => require('../art/' + n + '.js').sprites);
+const ART2 = ['art_tiles2', 'art_chars2', 'art_mon2a', 'art_mon2b', 'art_mon2c', 'art_ramboss', 'art_bike', 'art_mon3a', 'art_mon3b', 'art_mon3c', 'art_moor', 'art_expr1', 'art_expr2', 'art_expr3', 'art_expr4', 'art_mon4a', 'art_mon4b', 'art_mon4c', 'art_mon4d', 'art_chars3', 'art_krone'].filter(n => require('fs').existsSync(require('path').join(__dirname, '..', 'art', n + '.js'))).map(n => require('../art/' + n + '.js').sprites);
 const C = require('./content.js');
 // [id, sprite-Kurzname, Anzeigename, solid, kind, frames]
 const TILE_DEFS = [
@@ -39,7 +39,7 @@ const TILE_DEFS = [
   [158, 'floor_spook', 'Alte Dielen', 0], [159, 'candle', 'Kerzenständer', 1], [160, 'crystal', 'Kristallkugel', 1], [161, 'curtain', 'Wand mit Vorhang', 1],
   [162, 'ice', 'Eis (rutschig)', 0, 'ice']
 ];
-const CHARSETS = [['selma', 'Selma'], ['medium', 'Medium'], ['ghostfan', 'Geisterfan'], ['bike', 'Spieler auf dem Velo'], ['falk', 'Falk'], ['polly', 'Polly'], ['urs', 'Urs'], ['stempel', 'Dr. Stempel'], ['worker', 'Arbeiter'], ['office', 'Beamter'], ['senn', 'Senn'], ['fisher', 'Angler'], ['teen', 'Teenie'], ['punk', 'Punk'], ['kid', 'Kind'], ['sailor', 'Matrose'], ['hero', 'Spieler'], ['rival', 'Rivale'], ['mom', 'Mutter'], ['prof', 'Professor'], ['boy', 'Junge'], ['girl', 'Mädchen'], ['man', 'Mann'], ['woman', 'Frau'], ['oldman', 'Opa'], ['oldwoman', 'Oma'], ['nurse', 'Pflegerin'], ['clerk', 'Verkäufer'], ['digger', 'Gräber'], ['leader', 'Arenaleiterin']];
+const CHARSETS = [['mama', 'Mama des Rivalen'], ['figaro', 'Meister Figaro'], ['frieda', 'Meisterin Frieda'], ['volt', 'Meister Volt'], ['lin', 'Meisterin Lin'], ['selma', 'Selma'], ['medium', 'Medium'], ['ghostfan', 'Geisterfan'], ['bike', 'Spieler auf dem Velo'], ['falk', 'Falk'], ['polly', 'Polly'], ['urs', 'Urs'], ['stempel', 'Dr. Stempel'], ['worker', 'Arbeiter'], ['office', 'Beamter'], ['senn', 'Senn'], ['fisher', 'Angler'], ['teen', 'Teenie'], ['punk', 'Punk'], ['kid', 'Kind'], ['sailor', 'Matrose'], ['hero', 'Spieler'], ['rival', 'Rivale'], ['mom', 'Mutter'], ['prof', 'Professor'], ['boy', 'Junge'], ['girl', 'Mädchen'], ['man', 'Mann'], ['woman', 'Frau'], ['oldman', 'Opa'], ['oldwoman', 'Oma'], ['nurse', 'Pflegerin'], ['clerk', 'Verkäufer'], ['digger', 'Gräber'], ['leader', 'Arenaleiterin']];
 
 module.exports = function makeData() {
   const sprites = Object.assign({}, tilesArt.sprites, charsArt.sprites, monArt.sprites, ...ART2);
@@ -104,6 +104,18 @@ module.exports = function makeData() {
   { const walk = (o, where) => { if (Array.isArray(o)) o.forEach(x => walk(x, where)); else if (o && typeof o === 'object') { if (o.k === 'choice') String(o.options || '').split(';').forEach(t => { if (t.trim().length > 17) tooLong.push('Auswahl-Option "' + t.trim() + '" (' + where + ')'); }); Object.keys(o).forEach(k => walk(o[k], where)); } }; for (const m of maps) { walk(m.events, m.id); walk(m.npcs, m.id); } }
   if (tooLong.length) throw new Error('Zu lange Texte:\n  ' + tooLong.join('\n  '));
   // Referenzen prüfen: fehlende Sprites oder IDs fallen so schon beim Bauen auf.
+  // Bilder gestrichener Arten (stehen noch in den Grafik-Modulen) nicht ins Spiel übernehmen
+  for (const k of Object.keys(sprites)) if (/^mon_(pudelox|kneifel|zangar|heckli|trimmor)_/.test(k)) delete sprites[k];
+  // Jedes Animora braucht Mimik-Bilder (Blinzeln / getroffen) – ausser im Platzhalter-Modus
+  if (!process.env.LM_PLACEHOLDER) for (const m of C.monsters) for (const k of ['_blink', '_hurt']) if (!sprites[m.sprites.front + k]) { console.error('FEHLT: ' + m.sprites.front + k); process.exitCode = 1; }
+  // Platzhalter (nur mit LM_PLACEHOLDER=1, für Zwischenstände während neue Grafiken entstehen): fehlende Bilder werden ersetzt und gemeldet.
+  const placeholders = [];
+  if (process.env.LM_PLACEHOLDER) {
+    for (const m of C.monsters) for (const k of ['front', 'back', 'icon']) if (!sprites[m.sprites[k]]) { sprites[m.sprites[k]] = sprites['mon_nagri_' + k]; placeholders.push(m.sprites[k]); }
+    for (const [id] of CHARSETS) for (const f of ['d0', 'd1', 'u0', 'u1', 's0', 's1']) if (!sprites['c_' + id + '_' + f]) { sprites['c_' + id + '_' + f] = sprites['c_leader_' + f]; placeholders.push('c_' + id + '_' + f); }
+    for (const t of C.trainers) if (t.sprite && !sprites[t.sprite]) { sprites[t.sprite] = sprites.tr_leader; placeholders.push(t.sprite); }
+    if (placeholders.length) console.error('PLATZHALTER für ' + placeholders.length + ' fehlende Bilder: ' + placeholders.slice(0, 8).join(', ') + ' ...');
+  }
   const miss = [], csIds = new Set(CHARSETS.map(c => c[0])), ids = t => new Set(C[t].map(o => o.id));
   const monIds = ids('monsters'), itemIds = ids('items'), trIds = ids('trainers'), shopIds = ids('shops'), questIds = ids('quests'), gymIds = ids('gyms'), mapIds = new Set(maps.map(m => m.id));
   for (const [id] of CHARSETS) for (const f of ['d0', 'd1', 'u0', 'u1', 's0', 's1']) if (!sprites['c_' + id + '_' + f]) miss.push('Charset-Sprite c_' + id + '_' + f);

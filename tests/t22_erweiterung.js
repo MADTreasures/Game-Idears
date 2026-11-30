@@ -11,13 +11,13 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   await press(page, 'start', 4); await press(page, 'a', 8);
   await mash(page, "UI.layers.some(l => l.o && l.o.items && l.o.items.includes('MITTEL'))", 4000); await ff(page, 20); await snap(page, 'Stufenwahl');
   const menu = await ev(() => { const l = UI.layers.find(l => l.o && l.o.items && l.o.items.includes('MITTEL')); return { items: l.o.items, sel: l.sel, w: l.o.w, x: l.o.x }; });
-  ok(menu.items.join('|') === 'DUMMER LOOSER|MITTEL|EHRENLOSER ZOCKER', 'Drei Stufen stehen zur Wahl: ' + menu.items.join(' / '));
+  ok(menu.items.join('|') === 'EINFACH|MITTEL|SCHWIERIG', 'Drei Stufen stehen zur Wahl: ' + menu.items.join(' / '));
   ok(menu.sel === 1, 'Vorgabe ist MITTEL');
   ok(menu.x >= 0 && menu.x + menu.w <= 160, 'Auswahlfenster passt auf den Bildschirm (x=' + menu.x + ', Breite ' + menu.w + ')');
   await press(page, 'up', 4); await press(page, 'a', 20);
   await mash(page, "UI.layers.some(l => l.o && l.o.items && l.o.items.includes('JA'))", 2000); await snap(page, 'Stufe bestätigen');
   await mash(page, "World.active && !World.lock && Gfx.fade === 0", 6000); await installBot(page);
-  ok(await ev(() => G.diff === 0 && Game.diff().name === 'DUMMER LOOSER'), 'Gewählte Stufe DUMMER LOOSER ist aktiv');
+  ok(await ev(() => G.diff === 0 && Game.diff().name === 'EINFACH'), 'Gewählte Stufe EINFACH ist aktiv');
   // Auswirkungen der Stufen
   const eff = await ev(() => {
     const lv = () => Trainers.team(Data.trainer('falk')).map(m => m.level).join('/'), e = Mon.create('nagri', 4), it = Data.item('leine'), r = {};
@@ -34,15 +34,15 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   const si = items.findIndex(s => /^STUFE/.test(s));
   ok(si >= 0 && /1\/3/.test(items[si]), 'OPTIONEN zeigen die Stufe: ' + items[si]);
   for (let i = 0; i < si; i++) await press(page, 'down', 3);
-  await press(page, 'a', 30); await mash(page, "UI.layers.some(l => l.o && l.o.items && l.o.items.includes('EHRENLOSER ZOCKER'))", 600); await press(page, 'down', 3); await press(page, 'down', 3); await snap(page, 'Stufe ändern'); await press(page, 'a', 10);
+  await press(page, 'a', 30); await mash(page, "UI.layers.some(l => l.o && l.o.items && l.o.items.includes('SCHWIERIG'))", 600); await press(page, 'down', 3); await press(page, 'down', 3); await snap(page, 'Stufe ändern'); await press(page, 'a', 10);
   await mash(page, "UI.layers.some(l => l.o && l.o.items && l.o.items.some(s => /^STUFE/.test(s))) && UI.layers.indexOf(UI.tb) < 0", 1500);
-  ok(await ev(() => G.diff === 2), 'Stufe in den OPTIONEN auf EHRENLOSER ZOCKER geändert');
+  ok(await ev(() => G.diff === 2), 'Stufe in den OPTIONEN auf SCHWIERIG geändert');
   await press(page, 'b', 6); await press(page, 'b', 6); await ff(page, 5);
   // Niederlage kostet auf dieser Stufe das halbe Geld
   await ev(() => { Mon.give(Mon.create('glutwelp', 5)); G.flags.has_starter = true; G.flags.has_dex = true; G.party[0].hp = 1; G.money = 1000; World.enter('welpenhain', 12, 12, 'down'); World.encCooldown = 1e9; });
   let fight = ev(() => World.run(async () => { window.__res = await Battle.start({ kind: 'wild', enemy: [Mon.create('grabator', 60)] }); await World.afterBattle(window.__res, false); }));
   await ev(() => LMDebug.until(() => !World.lock && !Battle.active && Gfx.fade === 0, 30000, 'a')); await fight;
-  ok(await ev(() => window.__res === 'lose' && G.money === 500), 'EHRENLOSER ZOCKER: Niederlage kostet das halbe Geld ($' + await ev(() => G.money) + ')');
+  ok(await ev(() => window.__res === 'lose' && G.money === 500), 'SCHWIERIG: Niederlage kostet das halbe Geld ($' + await ev(() => G.money) + ')');
   await ev(() => { G.diff = 1; G.party[0].level = 30; G.party[0].hp = Mon.maxHp(G.party[0]); });
   // ---------- Angel im Baum ----------
   await ev(() => World.enter('welpenhain', 13, 15, 'right')); await ff(page, 3); await press(page, 'a', 6); await ff(page, 20);
@@ -123,9 +123,9 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
     evo: ['piepsel', 'krabbli', 'blitzel', 'kiesling', 'tuetli', 'kaesli', 'stempli', 'glimmi'].map(id => { const m = Mon.create(id, 60), e = Mon.evolution(m, { kind: 'level' }); return e && e.to; }),
     idle: [Mon.idleOf(Data.mon('federix')), Mon.idleOf(Data.mon('bodenlos')), Mon.idleOf(Data.mon('nagri'))], fx: [Mon.fxOf(Data.mon('glutwelp')), Mon.fxOf(Data.mon('fonduro')), Mon.fxOf(Data.mon('nagri'))]
   }));
-  ok(data.types.length === 20 && ['Plastik', 'Käse', 'Büro', 'Glitzer', 'Stahl'].every(t => data.types.includes(t)), '20 Typen, darunter die neuen Plastik, Käse, Büro, Glitzer und Stahl');
-  ok(data.f.join(',') === '2,0.5,0,2,2,2,2,2,4', 'Typentabelle der neuen Typen: ' + data.f.join(','));
-  ok(data.mons === 56 && data.spr && data.moves >= 90, '56 Monster mit vollständigen Grafiken, ' + data.moves + ' Attacken');
+  ok(data.types.length === 20 && ['Plastik', 'Käse', 'Büro', 'Glitzer', 'Stahl'].every(t => data.types.includes(t)), '20 Typen, darunter Plastik, Käse, Büro, Glitzer und Stahl');
+  ok(data.f.join(',') === '2,1,0,2,2,2,2,2,4', 'Typentabelle der neuen Typen: ' + data.f.join(','));
+  ok(data.mons === 87 && data.spr && data.moves >= 144, '87 Animoras mit vollständigen Grafiken, ' + data.moves + ' Attacken');
   ok(data.evo.join(',') === 'federix,panzerit,voltigo,brockolit,folion,fonduro,paragraf,discora', 'Neue Entwicklungen: ' + data.evo.join(', '));
   ok(data.gyms.length === 6 && /^Falk:normal/.test(data.gyms[0]) && !/boden|gestein/.test(data.gyms[0]), 'Sechs Arenen; die erste ist nicht mehr Gestein/Boden: ' + data.gyms.join(' | '));
   ok(data.idle.join(',') === 'hover,none,breathe' && data.fx.join(',') === 'ember,smell,', 'Leerlauf-Bewegungen und Dauer-Effekte je Art/Typ: ' + data.idle.join(',') + ' / ' + data.fx.join(','));

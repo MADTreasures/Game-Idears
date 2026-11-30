@@ -2,7 +2,7 @@
    ANIMORA – MORGENROT   (Retro-RPG mit Spieleeditor; Engine und frühere Versionen hiessen "Leinenmeister")
    Die Monster heissen im Spiel ANIMORA (Mehrzahl ANIMORAS). Im Code und in den Daten bleibt es bei "Mon"/"monsters";
    die Spieltexte in den Quelldaten werden beim Bauen umbenannt (data/animora.js).
-   Engine-Version: 1.2.0   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
+   Engine-Version: 1.3.0   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
    ============================================================================
 
    Es gibt ZWEI Dateien mit demselben Aufbau aus zwei Script-Elementen:
@@ -320,5 +320,18 @@
           Dateien Animora-Morgenrot(.html/-Editor.html); Spielstand-Schlüssel und Projekt-ID bleiben wie bisher.
           Figuren auf der Karte blinzeln
           (Sprite <frame>_blink, wird in data/make_data aus dem Standbild erzeugt; World.drawChar).
+   1.3.0  STUFEN heissen EINFACH / MITTEL / SCHWIERIG. STAHL ("Metall") ist jetzt sehr effektiv gegen Plastik; das
+          Scheren-Animora Schnippi (und Schnappox) ist Plastik/Stahl. Einen eigenen Typ "Schere" gibt es nicht.
+          TYP-FOLGEN (DB.types[].hitStatus = [{type, status}]): PLASTIK fängt bei Feuer-Treffern Feuer und zerbröselt bei
+          Wasser-Treffern zu MIKROPLASTIK (neuer Status "micro": jede Runde 1/8 LP, 25 % mehr Schaden). Folion/Tütli schwächer.
+          87 ANIMORAS (31 neue, davon 15 Weiterentwicklungen; Nebling, Orakli und Bodenlos entwickeln sich jetzt), 145 Attacken.
+          FÜNF ZWISCHENROUTEN zum Leveln (Wiesenpfad, Heckengasse, Geröllhang, Wolkensteig, Laternenweg; je vier Trainer,
+          zwei mit Rasthaus), eingehängt zwischen Stadt und bisheriger Route – die alten Karten behalten ihre Koordinaten.
+          LEVELKURVE: von Etappe zu Etappe steigen die Trainer-Level um höchstens 5 (tests/t29 prüft das).
+          SIEGERSTRASSE (nur mit sechs Medaillen) und ANIMORA-LIGA: Halle mit Heilung, vier Meister (Klingen, Eis/Wasser,
+          Stahl/Elektro, Drache/Geist), Thronsaal. Schlussszene: der Rivale weint und ruft seine Mama – sie ist die
+          Endgegnerin (sechs Animoras bis Level 48, Mamabär). Champion wird man erst dort (Flag "champion").
+          Die Karten der Version 1.3 entstehen in data/maps.js auf einer "Leinwand" (cv/cvP/cvV/cvR) statt aus Textzeilen.
+          Quellen liegen jetzt im Repository unter quellen/.
    ============================================================================ */
 'use strict';

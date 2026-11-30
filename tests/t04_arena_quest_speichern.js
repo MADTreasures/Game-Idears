@@ -55,8 +55,10 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   // Shop-Sortiment mit Medaille
   ok(await ev(() => Data.shop('shop_bellstadt').stock.filter(s => Cond.all(s.cond)).length === 8), 'Shop schaltet neue Ware frei');
   // --- Route 2 ---
-  await ev(() => Bot.edge('north', 'route2'));
-  ok(await ev(() => World.mapId === 'route2'), 'Route 2 freigeschaltet und betreten: ' + await ev(() => Bot.st()));
+  await ev(() => Bot.edge('north', 'wiesenpfad'));
+  ok(await ev(() => World.mapId === 'wiesenpfad'), 'Wiesenpfad freigeschaltet und betreten: ' + await ev(() => Bot.st()));
+  await ev(() => Bot.edge('north', 'route2'));        // über den Wiesenpfad (vier Trainer) weiter nach Norden
+  ok(await ev(() => World.mapId === 'route2' && ['n2a', 'n2b', 'n2c', 'n2d'].some(t => G.defeated[t])), 'Über den Wiesenpfad zur Route 2: ' + await ev(() => Bot.st()));
   await ff(page, 20); await snap(page, 'route2');
   // Der Rivale steht als Trainer am Engpass; welche Variante sichtbar ist, hängt vom gewählten Starter ab (hier 2 = Quappel).
   ok(await ev(() => !Bot.ent('rival_b').hidden && Bot.ent('rival_a').hidden && Bot.ent('rival_c').hidden), 'Rivale steht passend zum Starter am Weg (Variante b)');

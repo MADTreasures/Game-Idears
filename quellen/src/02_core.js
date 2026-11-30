@@ -1,6 +1,6 @@
 
 // ===== [01] KERN: Konstanten & Hilfsfunktionen ===============================
-const LM_VERSION = '1.2.0';
+const LM_VERSION = '1.3.0';
 const DATA_VERSION = 1;      // Version des Projekt-Datenformats (DB.version)
 const SAVE_VERSION = 1;      // Version des Spielstandformats (G.version)
 const SCREEN_W = 160, SCREEN_H = 144, TILE = 16;
@@ -16,6 +16,7 @@ const STAT_NAME = { atk: 'Angriff', def: 'Verteidigung', spc: 'Spezial', spd: 'I
 const STATUS = {
   poison: { name: 'Gift', tag: 'GIF' }, burn: { name: 'Brand', tag: 'BRT' }, para: { name: 'Paralyse', tag: 'PAR' },
   sleep: { name: 'Schlaf', tag: 'SLF' }, freeze: { name: 'Frost', tag: 'EIS' },
+  micro: { name: 'Mikroplastik', tag: 'MIK' },                // zerbröselt: verliert jede Runde 1/8 LP und nimmt 25 % mehr Schaden (Plastik, das nass wird)
   // Flüchtige Zustände (volatile): halten 3-5 Runden und enden spätestens mit dem Kampf.
   blind: { name: 'Geblendet', tag: 'BLD', volatile: true },   // Attacken treffen nur halb so oft
   fear: { name: 'Angst', tag: 'ANG', volatile: true },        // greift in 40 % der Fälle nicht an
@@ -35,9 +36,9 @@ const MAP_AMBIENT = { '': 'keine', fog: 'Nebel', snow: 'Schnee', leaves: 'Blätt
 // Standard-Schwierigkeitsstufen (DB.meta.difficulties): enemy = Faktor für Trainer-Level, exp/catch/money = Faktoren,
 // loss = Geldverlust bei Niederlage (0..1), ai = dumb | normal | sharp.
 const DEFAULT_DIFFICULTIES = [
-  { id: 'leicht', name: 'DUMMER LOOSER', desc: 'Gegner sind schwächer, dein Team lernt schneller und Animoras lassen sich leichter anleinen.', enemy: 0.85, exp: 1.5, catch: 1.5, money: 1.25, loss: 0, ai: 'dumb' },
+  { id: 'leicht', name: 'EINFACH', desc: 'Gegner sind schwächer, dein Team lernt schneller und Animoras lassen sich leichter anleinen.', enemy: 0.85, exp: 1.5, catch: 1.5, money: 1.25, loss: 0, ai: 'dumb' },
   { id: 'mittel', name: 'MITTEL', desc: 'Die ausgewogene Standardstufe.', enemy: 1, exp: 1, catch: 1, money: 1, loss: 0.25, ai: 'normal' },
-  { id: 'schwer', name: 'EHRENLOSER ZOCKER', desc: 'Gegner sind stärker und schlauer, Niederlagen kosten das halbe Geld.', enemy: 1.12, exp: 0.9, catch: 0.8, money: 0.9, loss: 0.5, ai: 'sharp' }
+  { id: 'schwer', name: 'SCHWIERIG', desc: 'Gegner sind stärker und schlauer, Niederlagen kosten das halbe Geld.', enemy: 1.12, exp: 0.9, catch: 0.8, money: 0.9, loss: 0.5, ai: 'sharp' }
 ];
 const MAX_LEVEL = 100, PARTY_MAX = 6;
 

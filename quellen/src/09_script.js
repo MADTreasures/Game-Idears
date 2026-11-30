@@ -66,6 +66,8 @@ const Act = {
     },
     showMonster: { label: 'Monsterbild zeigen (z.B. Starterwahl)', fields: [{ k: 'species', label: 'Monster', t: 'ref', ref: 'monsters' }], run: async a => { UI.showMon(a.species); } },
     hideMonster: { label: 'Monsterbild ausblenden', fields: [], run: async () => { UI.hideMon(); } },
+    showPicture: { label: 'Bild zeigen (z.B. Porträt im Gespräch)', fields: [{ k: 'sprite', label: 'Sprite', t: 'sprite', prefix: 'tr_' }], run: async a => { UI.showPortrait(a.sprite); } },
+    hidePicture: { label: 'Bild ausblenden', fields: [], run: async () => { UI.hidePortrait(); } },
     battle: {
       label: 'Trainerkampf starten', fields: [{ k: 'trainer', label: 'Trainer', t: 'ref', ref: 'trainers' }, { k: 'canLose', label: 'Niederlage erlaubt (Geschichte geht weiter)', t: 'bool' }, { k: 'win', label: 'Nach Sieg', t: 'actions' }, { k: 'lose', label: 'Nach Niederlage', t: 'actions' }],
       run: async (a, ctx) => {

@@ -1,5 +1,6 @@
 // Karten des Grundspiels als ASCII-Raster + Skripte. T = Zuordnung Tile-Kurzname -> Tile-ID.
-// Welt: Welpenhain -> Route 1 -> Bellstadt -> Route 2 -> Tupperwil -> Route 3 -> Grubenau -> Route 4 -> Käsingen -> Route 5 -> Amtshausen
+// Welt: Welpenhain -> Route 1 -> Bellstadt -> Wiesenpfad -> Route 2 -> Tupperwil -> Heckengasse -> Route 3 -> Grubenau -> Geröllhang -> Route 4 -> Käsingen
+//       -> Wolkensteig -> Route 5 -> Amtshausen -> Laternenweg -> Route 6 -> Nebelmoor -> Siegerstrasse -> Animora-Liga
 'use strict';
 module.exports = function (T) {
   // Aussenbereich. Zeichen ohne "g" übernehmen den Boden des linken Nachbarfeldes (Objekte passen sich so dem Untergrund an).
@@ -367,8 +368,8 @@ module.exports = function (T) {
     page([], [say('Merksatz aus der Schule: Feuer schlägt Pflanze, Pflanze schlägt Wasser, Wasser schlägt Feuer!')])
   ]);
   const hausW = house('haus_bell', 'WOHNHAUS', stadt, dWohn, 3);
-  talk(hausW, 'vater', 'Mann', 'man', 5, 2, 'down', 'Ich habe die Schwierigkeit auf DUMMER LOOSER gestellt. Na und? Meine Monster lernen so viel schneller!\n\nIn den OPTIONEN kann man die Stufe jederzeit ändern.');
-  talk(hausW, 'tochter', 'Teenie', 'teen', 2, 3, 'right', 'Mein Papa ist so peinlich. ECHTE Trainer spielen auf EHRENLOSER ZOCKER.');
+  talk(hausW, 'vater', 'Mann', 'man', 5, 2, 'down', 'Ich habe die Schwierigkeit auf EINFACH gestellt. Na und? Meine Monster lernen so viel schneller!\n\nIn den OPTIONEN kann man die Stufe jederzeit ändern.');
+  talk(hausW, 'tochter', 'Teenie', 'teen', 2, 3, 'right', 'Mein Papa ist so peinlich. ECHTE Trainer spielen auf SCHWIERIG.');
   const huette = house('anglerhuette', 'ANGLERHÜTTE', stadt, dFish, 2);
   npc(huette, 'anglerin', 'Anglerin', 'fisher', 4, 2, 'down', [
     page([{ k: 'hasItem', item: 'angel', n: 1 }], [say('Eine Angel! Dann weisst du ja Bescheid: ans Ufer stellen, A drücken, warten.\n\nIn jedem Gewässer beisst etwas anderes an. Im Stadtteich gibt es sogar wilde Quappel!')]),
@@ -944,8 +945,8 @@ module.exports = function (T) {
   talk(hausA1, 'frau', 'Frau', 'woman', 4, 2, 'down', 'Mein Glimmi hat die ganze Wohnung vollgeglitzert. Der Vermieter verlangt ein Formular dafür.');
   const hausA2 = house('haus_amt2', 'WOHNUNG', amt, dA2, 3, 'floor_office');
   npc(hausA2, 'zocker', 'Zocker', 'teen', 5, 2, 'down', [
-    page([flag('champion')], [say('Du bist LEINENMEISTER? Auf welcher Stufe? Unter EHRENLOSER ZOCKER zählt das nicht. Sorry, ist so.')]),
-    page([], [say('Ich spiele nur auf EHRENLOSER ZOCKER. Da sind die Gegner stärker und schlauer. Alles andere ist was für Looser.')])
+    page([flag('champion')], [say('Du bist LEINENMEISTER? Auf welcher Stufe? Unter SCHWIERIG zählt das nicht. Sorry, ist so.')]),
+    page([], [say('Ich spiele nur auf SCHWIERIG. Da sind die Gegner stärker und schlauer. Alles andere ist was für Anfänger.')])
   ]);
   // Kampfschule: drei Trainer hintereinander ohne Heilung dazwischen (jederzeit wiederholbar; die Belohnung gibt es einmal).
   const dojoWin = [{ k: 'if', cond: [{ k: 'questDone', quest: 'dojo', not: true }], then: [say('Kira: Drei Siege am Stück. Du bist würdig. Nimm das als Zeichen meiner Achtung.'), { k: 'completeQuest', quest: 'dojo' }], else: [say('Kira: Wieder bestanden. Deine Monster werden immer stärker.')] }];
@@ -1087,6 +1088,164 @@ module.exports = function (T) {
   prefab('pf_hain', 'Baumgruppe 3x2', [['tree', 'tree', 'tree'], ['tree', 'tree', 'tree']]);
   prefab('pf_bett', 'Bett', [['bed_top'], ['bed_bot']]); prefab('pf_regal', 'Regal', [['shelf_top'], ['shelf_bot']]);
   prefab('pf_tresen', 'Tresen', [['counter_l', 'counter_m', 'counter_r']]);
+
+  // =================================================================================================================
+  // Version 1.3: fünf ZWISCHENROUTEN (zwischen Stadt und bisheriger Route; mehr Kämpfe zum Leveln, zwei Rasthäuser),
+  // SIEGERSTRASSE und ANIMORA-LIGA. Bestehende Karten behalten ihre Koordinaten; nur die Verbindungen werden umgehängt.
+  // Die Karten entstehen auf einer "Leinwand": cv(Breite, Höhe, Boden, Rand), danach werden Wege, Gras usw. eingetragen.
+  // =================================================================================================================
+  const cv = (w, h, fill, edge) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => (x === 0 || y === 0 || x === w - 1 || y === h - 1) ? edge : fill));
+  const cvP = (g, x, y, str) => { for (let i = 0; i < str.length; i++) g[y][x + i] = str[i]; };
+  const cvV = (g, x, y0, y1, ch) => { for (let y = y0; y <= y1; y++) g[y][x] = ch; };
+  const cvR = (g, x0, y0, x1, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = ch; };
+  const cvS = (g, list) => { for (const [x, y, ch] of list) g[y][x] = ch; };
+  const rowsOf = g => g.map(r => r.join(''));
+  const rasthaus = (id, m, x, y, text) => healCenter(id, m, building(m, 'heal', x, y), ['Wanderer', 'man', text]);
+
+  // ----- WIESENPFAD: Bellstadt -> Route 2 (Level 7-11) -----
+  let g = cv(20, 18, '.', 'T');
+  cvV(g, 9, 0, 3, '_'); cvP(g, 10, 3, '_'); cvP(g, 10, 4, '__'); cvP(g, 11, 5, '__'); cvP(g, 12, 6, '__'); cvP(g, 13, 7, '__'); cvP(g, 14, 8, '__'); cvV(g, 15, 9, 10, '_'); cvP(g, 10, 11, '______'); cvV(g, 9, 11, 17, '_');
+  cvR(g, 4, 1, 7, 3, 'g'); cvR(g, 13, 1, 15, 3, 'g'); cvR(g, 2, 7, 5, 9, 'g'); cvR(g, 3, 13, 5, 15, 'g');
+  cvS(g, [[17, 2, 'f'], [2, 4, 'f'], [5, 5, 'R'], [16, 6, 'B'], [8, 8, 'f'], [5, 11, 'B'], [12, 14, 'R'], [15, 13, 'f'], [15, 15, 'B']]);
+  const wiese = mk('wiesenpfad', 'WIESENPFAD', 'outdoor', 'route', rowsOf(g));
+  link(stadt, 'north', wiese, 4); link(wiese, 'north', r2, 0);
+  enc(wiese, 1, 'Hohes Gras', 12, [['wuschel', 7, 9, 30], ['summsi', 7, 9, 24], ['nagri', 7, 9, 12], ['piepsel', 7, 9, 10], ['krabbli', 7, 8, 8], ['schnippi', 8, 9, 16]]);
+  trainer(wiese, 'n2a', 'Bea', 'girl', 6, 14, 'right'); trainer(wiese, 'n2b', 'Linus', 'kid', 13, 12, 'left', { sight: 4 });
+  trainer(wiese, 'n2c', 'Gustav', 'man', 8, 5, 'right', { sight: 4 }); trainer(wiese, 'n2d', 'Nadja', 'woman', 12, 1, 'left');
+  sign(wiese, 's1', 7, 16, 'WIESENPFAD\nNorden: Route 2\nSüden: Bellstadt');
+  pouch(wiese, 'item1', 17, 4, 'trank', 2); pouch(wiese, 'item2', 2, 11, 'leine', 3);
+  talk(wiese, 'schaefer', 'Schäfer', 'oldman', 17, 9, 'left', 'Hier oben kannst du in Ruhe trainieren. Die Wuschel tun keinem was. Sie haaren nur.', { move: 'turn' });
+
+  // ----- HECKENGASSE: Tupperwil -> Route 3 (Level 12-15), mit Rasthaus -----
+  g = cv(26, 14, '.', 'T');
+  cvP(g, 0, 7, '_'.repeat(26)); cvV(g, 12, 4, 6, '_');
+  cvR(g, 2, 1, 4, 3, 'g'); cvR(g, 20, 1, 22, 3, 'g'); cvR(g, 8, 9, 10, 11, 'g');
+  cvV(g, 7, 2, 5, 'B'); cvV(g, 17, 2, 3, 'B'); cvP(g, 17, 4, 'BBBB'); cvP(g, 2, 5, 'BBBB'); cvV(g, 21, 5, 6, 'B');
+  cvV(g, 5, 8, 10, 'B'); cvP(g, 2, 11, 'BBBB'); cvV(g, 13, 8, 10, 'B'); cvP(g, 13, 11, 'BBBB'); cvP(g, 16, 9, 'BBBBBB'); cvV(g, 21, 10, 11, 'B');
+  cvS(g, [[23, 5, 'f'], [2, 9, 'f']]);
+  const hecke = mk('heckengasse', 'HECKENGASSE', 'outdoor', 'route', rowsOf(g));
+  link(tup, 'east', hecke, 3); link(hecke, 'east', r3, 0);
+  rasthaus('rast1', hecke, 10, 1, 'Zwischen den Hecken verläuft man sich leicht. Gut, dass es dieses Rasthaus gibt.');
+  enc(hecke, 1, 'Hohes Gras', 12, [['stachli', 12, 14, 26], ['schnippi', 12, 14, 20], ['doesli', 12, 14, 20], ['kleckso', 12, 14, 16], ['wuschel', 12, 14, 10], ['summsi', 12, 14, 8]]);
+  trainer(hecke, 'n3a', 'Anton', 'worker', 9, 5, 'right'); trainer(hecke, 'n3b', 'Rosi', 'woman', 15, 6, 'left');
+  trainer(hecke, 'n3c', 'Pablo', 'man', 9, 8, 'up', { sight: 2 }); trainer(hecke, 'n3d', 'Yara', 'teen', 18, 8, 'up', { sight: 2 });
+  sign(hecke, 's1', 3, 6, 'HECKENGASSE\nOsten: Route 3\nWesten: Tupperwil\nRasthaus gleich hier');
+  pouch(hecke, 'item1', 23, 1, 'supertrank', 1); pouch(hecke, 'item2', 15, 10, 'leckerli', 2);
+
+  // ----- GERÖLLHANG: Grubenau -> Route 4 (Level 18-22) -----
+  g = cv(20, 18, 'd', 'T');
+  cvV(g, 9, 0, 3, 's'); cvP(g, 10, 3, 's'); cvV(g, 10, 4, 5, 's'); cvP(g, 11, 5, 's'); cvV(g, 11, 6, 7, 's'); cvP(g, 12, 7, 's'); cvV(g, 12, 8, 10, 's'); cvP(g, 11, 10, 's'); cvV(g, 11, 11, 12, 's'); cvP(g, 10, 12, 's'); cvV(g, 10, 13, 14, 's'); cvP(g, 9, 14, 's'); cvV(g, 9, 15, 17, 's');
+  cvR(g, 3, 2, 5, 4, 'D'); cvR(g, 13, 2, 15, 4, 'D'); cvR(g, 2, 8, 5, 10, 'D'); cvR(g, 15, 9, 17, 11, 'D'); cvR(g, 3, 14, 5, 16, 'D');
+  cvS(g, [[2, 1, 'R'], [15, 1, 'R'], [17, 4, 'R'], [2, 5, 'R'], [15, 6, 'R'], [5, 7, 'R'], [8, 9, 'R'], [4, 12, 'R'], [15, 13, 'R'], [13, 15, 'R']]);
+  const hang = mk('geroellhang', 'GERÖLLHANG', 'outdoor', 'route', rowsOf(g), null, { ambient: 'dust' });
+  link(grub, 'north', hang, 4); link(hang, 'north', r4, 0);
+  enc(hang, 2, 'Trockenes Gras', 12, [['murmel', 18, 20, 26], ['knolli', 18, 20, 24], ['magno', 18, 20, 16], ['kiesling', 18, 20, 12], ['buddler', 18, 19, 10], ['wuschel', 18, 19, 6], ['zottelux', 20, 21, 6]]);
+  trainer(hang, 'n4a', 'Franz', 'digger', 6, 15, 'right'); trainer(hang, 'n4b', 'Trudi', 'senn', 14, 12, 'left', { sight: 4 });
+  trainer(hang, 'n4c', 'Edi', 'worker', 8, 7, 'right'); trainer(hang, 'n4d', 'Ben', 'boy', 12, 2, 'left');
+  sign(hang, 's1', 7, 16, 'GERÖLLHANG\nNorden: Route 4 (Alpsteig)\nSüden: Grubenau\nAchtung, rollende Murmeln!');
+  pouch(hang, 'item1', 17, 6, 'supertrank', 2); pouch(hang, 'item2', 1, 12, 'starkleine', 2);
+
+  // ----- WOLKENSTEIG: Käsingen -> Route 5 (Level 24-28), mit Rasthaus -----
+  g = cv(26, 14, 'n', 'P');
+  cvP(g, 0, 7, 'd'.repeat(26)); cvV(g, 12, 4, 6, 'd');
+  cvR(g, 2, 1, 4, 3, 'N'); cvR(g, 20, 1, 22, 3, 'N'); cvR(g, 8, 9, 10, 11, 'N'); cvR(g, 19, 9, 22, 11, 'N');
+  cvS(g, [[7, 2, 'Q'], [7, 4, 'Q'], [18, 4, 'Q'], [4, 5, 'Q'], [19, 6, 'Q'], [5, 8, 'Q'], [17, 8, 'Q'], [3, 10, 'Q'], [14, 10, 'Q']]);
+  const steig = mk('wolkensteig', 'WOLKENSTEIG', 'outdoor', 'route', rowsOf(g), null, { ambient: 'snow' });
+  link(kaes, 'west', steig, 3); link(steig, 'west', r5, 0);
+  rasthaus('rast2', steig, 10, 1, 'Draussen pfeift der Wind. Hier drin gibt es Tee und eine warme Decke für deine Animoras.');
+  enc(steig, 2, 'Tiefschnee', 12, [['wolkli', 24, 26, 24], ['tapsi', 24, 26, 22], ['ballo', 24, 26, 18], ['frostel', 24, 26, 14], ['brummbar', 25, 26, 10], ['murmel', 24, 26, 6], ['frackel', 26, 27, 6]]);
+  trainer(steig, 'n5a', 'Pia', 'girl', 9, 8, 'up', { sight: 2 }); trainer(steig, 'n5b', 'Sven', 'teen', 16, 6, 'down', { sight: 2 });
+  trainer(steig, 'n5c', 'Hugo', 'man', 5, 6, 'down', { sight: 2 }); trainer(steig, 'n5d', 'Amelie', 'woman', 21, 8, 'up', { sight: 2 });
+  sign(steig, 's1', 23, 6, 'WOLKENSTEIG\nWesten: Route 5\nOsten: Käsingen\nRasthaus in der Mitte');
+  pouch(steig, 'item1', 23, 1, 'supertrank', 2); pouch(steig, 'item2', 1, 12, 'profileine', 1);
+
+  // ----- LATERNENWEG: Amtshausen -> Route 6 (Level 28-32) -----
+  g = cv(20, 18, '.', 'T');
+  cvV(g, 9, 0, 17, 'p');
+  cvR(g, 4, 1, 6, 3, 'g'); cvR(g, 14, 2, 16, 4, 'g'); cvR(g, 5, 8, 7, 10, 'g'); cvR(g, 14, 10, 16, 12, 'g'); cvR(g, 2, 15, 4, 16, 'g');
+  cvS(g, [[11, 1, 'L'], [8, 4, 'L'], [11, 6, 'L'], [8, 10, 'L'], [11, 12, 'L'], [8, 15, 'L'], [3, 5, 'f'], [15, 6, 'B'], [2, 7, 'B'], [15, 8, 'f'], [3, 13, 'B'], [16, 14, 'B']]);
+  const latern = mk('laternenweg', 'LATERNENWEG', 'outdoor', 'route', rowsOf(g));
+  link(amt, 'south', latern, 7); link(latern, 'south', r6, 0);
+  enc(latern, 1, 'Hohes Gras', 12, [['funzel', 29, 31, 30], ['stachli', 29, 31, 14], ['kleckso', 28, 30, 14], ['doesli', 28, 30, 10], ['magno', 29, 30, 10], ['schmierax', 30, 31, 10], ['blechor', 30, 31, 6], ['murmel', 29, 31, 6]]);
+  trainer(latern, 'n6a', 'Kuno', 'oldman', 10, 3, 'left', { sight: 1 }); trainer(latern, 'n6b', 'Dario', 'punk', 8, 7, 'right', { sight: 1 });
+  trainer(latern, 'n6c', 'Enzo', 'man', 10, 11, 'left', { sight: 1 }); trainer(latern, 'n6d', 'Flora', 'senn', 8, 13, 'right', { sight: 1 });
+  sign(latern, 's1', 7, 16, 'LATERNENWEG\nSüden: Route 6 (Nebelpfad)\nNorden: Amtshausen\nDie Lampen brennen Tag und Nacht.');
+  pouch(latern, 'item1', 17, 6, 'hypertrank', 1); pouch(latern, 'item2', 2, 10, 'allheiler', 1);
+
+  // ----- SIEGERSTRASSE: Nebelmoor (Osttor) -> Animora-Liga (Level 33-37), mit Rasthaus -----
+  set(moor, 'objects', 25, 13, null); set(moor, 'ground', 25, 13, 'moor'); for (let x = 19; x <= 24; x++) set(moor, 'ground', x, 13, 'moor');
+  g = cv(30, 14, '.', 'T');
+  cvP(g, 0, 7, 'p'.repeat(26)); cvV(g, 11, 4, 6, 'p'); cvV(g, 24, 4, 6, 'p');
+  cvV(g, 3, 1, 6, 'T'); cvV(g, 3, 8, 12, 'T');                                   // Baumreihe: am Torwächter kommt niemand vorbei
+  // Vier Engstellen: Baumreihen lassen nur die Strasse frei, daneben steht je ein Trainer – auf der Siegerstrasse weicht man keinem aus.
+  cvV(g, 7, 1, 5, 'T'); cvV(g, 7, 8, 12, 'T'); cvV(g, 13, 4, 6, 'T'); cvV(g, 13, 9, 12, 'T'); cvV(g, 17, 1, 5, 'T'); cvV(g, 17, 8, 12, 'T'); cvV(g, 20, 1, 6, 'T'); cvV(g, 20, 9, 12, 'T');
+  cvR(g, 4, 1, 6, 3, 'g'); cvR(g, 4, 9, 6, 11, 'g'); cvR(g, 14, 9, 16, 11, 'g'); cvR(g, 14, 2, 16, 4, 'g');
+  cvS(g, [[5, 5, 'R'], [18, 5, 'f'], [9, 9, 'R'], [25, 9, 'R'], [10, 11, 'R'], [22, 11, 'f'], [27, 6, 'f'], [18, 10, 'f']]);
+  const sieg = mk('siegerstrasse', 'SIEGERSTRASSE', 'outdoor', 'route', rowsOf(g));
+  link(moor, 'east', sieg, 6);
+  rasthaus('rast3', sieg, 9, 1, 'Letzte Rast vor der Liga. Atme tief durch. Und pack genug Hypertränke ein.');
+  const dLiga = building(sieg, 'gym', 22, 1);
+  npc(sieg, 'torwart', 'Torwächter', 'man', 3, 7, 'left', [page([], [say('Torwächter: Halt! Die SIEGERSTRASSE betritt nur, wer alle sechs Medaillen trägt.')])], { visibleIf: [{ k: 'badges', op: '<', n: 6 }] });
+  npc(sieg, 'torwart_ok', 'Torwächter', 'man', 4, 6, 'down', [page([], [say('Torwächter: Sechs Medaillen! Respekt. Am Ende der Strasse wartet die ANIMORA-LIGA. Viel Glück!')])], { visibleIf: [{ k: 'badges', op: '>=', n: 6 }] });
+  enc(sieg, 1, 'Hohes Gras', 12, [['wurmli', 33, 35, 20], ['blechor', 33, 35, 6], ['kristallo', 33, 35, 14], ['lampyr', 33, 35, 14], ['gewittor', 33, 35, 12], ['frackel', 33, 35, 12], ['magnatron', 33, 35, 10], ['roestor', 33, 35, 10], ['zeppox', 33, 35, 5], ['mamabaer', 37, 37, 1]]);
+  trainer(sieg, 'sieg1', 'Mira', 'teen', 7, 6, 'down', { sight: 1 }); trainer(sieg, 'sieg2', 'Thore', 'man', 13, 8, 'up', { sight: 1 });
+  trainer(sieg, 'sieg3', 'Ilja', 'boy', 17, 6, 'down', { sight: 1 }); trainer(sieg, 'sieg4', 'Greta', 'medium', 20, 8, 'up', { sight: 1 }); trainer(sieg, 'sieg5', 'Olga', 'leader', 25, 4, 'left', { sight: 1 });      // Olga steht direkt vor der Liga-Tür
+  sign(sieg, 's1', 1, 6, 'SIEGERSTRASSE\nNur mit allen sechs Medaillen.\nOsten: ANIMORA-LIGA');
+  pouch(sieg, 'item1', 28, 12, 'topbeleber', 1); pouch(sieg, 'item2', 5, 12, 'hypertrank', 2); pouch(sieg, 'item3', 28, 1, 'kraftriegel', 1);
+
+  // ----- ANIMORA-LIGA: Halle (Heilung, Speicher, Kiosk), vier Meister, Thronsaal -----
+  const halle = mk('liga_halle', 'ANIMORA-LIGA', 'indoor', 'heilzentrum', ['WWWWPWWWWW', 'ooooooompu', '[--h--]ooo', 'oooooooooo', 'GGoooooooo', 'oooocooooo'], 'floor_tile');      // wie im Heilzentrum: die Maschine schliesst den Bereich hinter dem Tresen ab
+  door(sieg, dLiga, halle, 4, 5);
+  npc(halle, 'pflegerin', 'Pflegerin', 'nurse', 3, 1, 'down', [page([], [{ k: 'ask', text: 'Willkommen in der ANIMORA-LIGA! Sollen wir deine Monster vor den Kämpfen gesund pflegen?',
+    yes: [say('Dann nehme ich deine Monster kurz an die Leine...'), { k: 'heal' }, { k: 'setRespawn' }, say('Alle wieder topfit! Die Treppe rechts führt zu den vier Meistern. Viel Glück!')], no: [say('Wie du meinst. Die Meister warten.')] }])]);
+  ev(halle, 'pc', 'Monsterspeicher', 8, 1, [page([{ k: 'hasParty' }], [say('{PLAYER} schaltet den Computer ein. Verbindung zum Monsterspeicher steht.'), { k: 'storage' }]), page([], [say('Der Computer der Liga.')])]);
+  npc(halle, 'kiosk', 'Verkäuferin', 'clerk', 0, 3, 'right', [page([], [say('Liga-Kiosk! Letzte Gelegenheit für Tränke und Leinen.'), { k: 'shop', shop: 'shop_liga' }])]);
+  talk(halle, 'fan', 'Liga-Fan', 'teen', 7, 4, 'left', 'Vier Meister hintereinander: scharfe Klingen, Eis und Wasser, Stahl und Strom, Drachen und Geister. Zwischen den Kämpfen darfst du jederzeit hierher zurück.', { move: 'turn' });
+  const ligaRoom = (n, floor, obst) => mk('liga' + n, 'LIGA - SAAL ' + n, 'indoor', 'arena', ['WWWWuWWWW', 'XoooooooX', 'ooooooooo', 'ooooooooo', 'XoooooooX', 'ooooooooo', 'ooooooooo', 'XoooooooX', 'oooocoooo'].map((r, y) => y === 0 ? r : r.replace(/X/g, obst)), floor);
+  const tor = (m, tr) => ev(m, 'tor', 'Meistertor', 4, 1, [page([], [say('Das Tor zum nächsten Saal ist verschlossen. Erst muss der Meister dieses Saals besiegt sein.')])], { sprite: 't_gate', solid: true, visibleIf: [{ k: 'trainerDefeated', trainer: tr, not: true }] });
+  const saal1 = ligaRoom(1, 'floor_gym', 'X'), saal2 = ligaRoom(2, 'floor_tile', 'X'), saal3 = ligaRoom(3, 'floor_office', 'X'), saal4 = ligaRoom(4, 'floor_spook', 'B');
+  door(halle, { x: 9, y: 1 }, saal1, 4, 8); door(saal1, { x: 4, y: 0 }, saal2, 4, 8); door(saal2, { x: 4, y: 0 }, saal3, 4, 8); door(saal3, { x: 4, y: 0 }, saal4, 4, 8);
+  [[saal1, 'liga1', 'Figaro', 'figaro'], [saal2, 'liga2', 'Frieda', 'frieda'], [saal3, 'liga3', 'Volt', 'volt'], [saal4, 'liga4', 'Lin', 'lin']].forEach(([m, id, name, cs]) => { trainer(m, id, name, cs, 4, 3, 'down', { sight: 0 }); tor(m, id); });
+  const thron = mk('liga_thron', 'THRONSAAL', 'indoor', 'arena', ['WWWWPWWWW', 'XoooooooX', 'ooooooooo', 'ooooooooo', 'XoooooooX', 'ooooooooo', 'ooooooooo', 'oooocoooo'], 'carpet');
+  door(saal4, { x: 4, y: 0 }, thron, 4, 7);
+  // Schlussszene: Der Rivale gibt den Champion, verliert die Nerven und ruft seine Mama. Sie ist die wahre Meisterin der Liga.
+  const mamaWin = [
+    say('Mama von {RIVAL}: Na also. Geht doch. So gut hat seit zwanzig Jahren niemand mehr gegen mich gekämpft.'),
+    say('Mama von {RIVAL}: {RIVAL}, sag schön Gratulation.\n\n{RIVAL}: ... Gratuliere.'),
+    { k: 'setFlag', flag: 'champion', value: true }, { k: 'setFlag', flag: 'liga_champion', value: true }, { k: 'heal', silent: true }, { k: 'sfx', sfx: 'confirm' },
+    say('{PLAYER} ist CHAMPION der ANIMORA-LIGA und darf sich ab heute LEINENMEISTER nennen!'),
+    { k: 'completeQuest', quest: 'liga' },
+    say('Mama von {RIVAL}: Und jetzt ab nach Hause mit dir. Deine Mutter platzt vor Stolz. Ich habe ihr schon geschrieben.')
+  ];
+  npc(thron, 'rivale', '{RIVAL}', 'rival', 4, 3, 'down', [
+    // Eigenes Flag "liga_champion": in Spielständen aus Version 1.2 ist "champion" schon seit der fünften Arena gesetzt – die Szene soll trotzdem laufen.
+    page([flag('liga_champion')], [say('{RIVAL}: Nächstes Jahr gewinne ICH. Wirst schon sehen. Meine Mama trainiert mich jetzt jeden Tag. Auch sonntags.')]),
+    // Wer gegen die Mama verliert, darf es beliebig oft wieder versuchen.
+    page([flag('liga_mama')], [say('{RIVAL}: Schnief. Du schon wieder?\n\nMAMAAA! {PLAYER} ist wieder da!'), { k: 'showPicture', sprite: 'tr_mama' }, say('Mama von {RIVAL}: Noch einmal? Aber gern. Ich habe Zeit.'), { k: 'hidePicture' }, { k: 'battle', trainer: 'mama', win: mamaWin }]),
+    page([], [
+      { k: 'startQuest', quest: 'liga' },
+      say('{RIVAL}: {PLAYER}! Du? HIER?\n\nTja. Zu spät. Ich habe alle vier Meister besiegt. ICH bin der Champion der ANIMORA-LIGA!'),
+      say('{RIVAL}: Na los, komm her. Ich mache dich fertig, so wie ... wie ...'),
+      { k: 'wait', frames: 30 },
+      say('{RIVAL}: Moment. Du hast Figaro besiegt? Und Frieda? Volt? Sogar LIN?\n\n... Mit diesem Team?'),
+      { k: 'sfx', sfx: 'bump' }, { k: 'wait', frames: 20 },
+      say('{RIVAL}s Unterlippe beginnt zu zittern.'),
+      { k: 'showPicture', sprite: 'tr_rival_cry' }, { k: 'sfx', sfx: 'stat_down' },
+      say('{RIVAL}: Ich ... ich kann das nicht! Du bist viel zu stark geworden!\n\nMAMAAAAA!'),
+      { k: 'hidePicture' }, { k: 'fade', mode: 'out' }, { k: 'setFlag', flag: 'liga_mama', value: true }, { k: 'showNpc', map: '', npc: 'mama' }, { k: 'turnNpc', npc: 'rivale', dir: 'up' }, { k: 'wait', frames: 20 }, { k: 'fade', mode: 'in' },
+      { k: 'sfx', sfx: 'rock' }, { k: 'showPicture', sprite: 'tr_mama' },
+      say('Eine Tür fliegt auf.\n\nMama von {RIVAL}: WER hat meinen Schatz zum Weinen gebracht?!'),
+      say('Mama von {RIVAL}: Ach, {PLAYER}. Du bist das. Deine Mutter und ich trinken jeden Donnerstag Kaffee.'),
+      say('Mama von {RIVAL}: Weisst du eigentlich, wer {RIVAL} das Kämpfen beigebracht hat? Wer diese Liga jedes Jahr gewinnt und es nur keinem erzählt?'),
+      say('Mama von {RIVAL}: Putz dir die Nase, Schatz. Mama regelt das.'),
+      { k: 'hidePicture' },
+      { k: 'battle', trainer: 'mama', win: mamaWin }
+    ])
+  ]);
+  npc(thron, 'mama', 'Mama von {RIVAL}', 'mama', 4, 1, 'down', [
+    page([flag('liga_champion')], [say('Mama von {RIVAL}: Champion {PLAYER}. Klingt gut. Aber ruh dich nicht aus: Nächstes Jahr trete ich wieder an. Und ich habe Zeit zum Üben.')]),
+    page([], [say('Mama von {RIVAL}: Sprich mit meinem Schatz. Der muss da jetzt durch.')])
+  ], { visibleIf: [flag('liga_mama')] });
   if (errs.length) throw new Error('Kartenfehler:\n  ' + errs.join('\n  '));
   return { maps, prefabs };
 };

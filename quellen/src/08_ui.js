@@ -10,7 +10,7 @@ const UI = {
   push(l) { UI.layers.push(l); return l; },
   pop(l) { const i = UI.layers.indexOf(l); if (i >= 0) UI.layers.splice(i, 1); },
   draw() { for (const l of UI.layers) l.draw(); },
-  reset() { UI.layers = []; UI.pic.species = null; Gfx.fade = 0; Gfx.invert = false; },
+  reset() { UI.layers = []; UI.pic.species = null; UI.portrait.key = null; Gfx.fade = 0; Gfx.invert = false; },
 
   // --- Textbox (unten, 2 Zeilen) ---
   tb: {
@@ -222,6 +222,10 @@ const UI = {
     }
   },
   showMon(species) { if (!Data.hasMon(species)) return; UI.pic.species = species; UI.pop(UI.pic); UI.push(UI.pic); },
+  // Beliebiges Bild im Rahmen zeigen (Aktion "showPicture"), z.B. ein Porträt während eines Gesprächs.
+  portrait: { key: null, draw() { if (!this.key || !DB.sprites[this.key]) return; const c = Gfx.get(this.key), w = U.clamp(c.width + 16, 40, 120), h = U.clamp(c.height + 14, 40, 92), x = Math.max(0, 52 - (w >> 1)), y = Math.max(0, 48 - (h >> 1)); Gfx.box(x, y, w, h); Gfx.ctx.drawImage(c, x + ((w - c.width) >> 1), y + ((h - c.height) >> 1)); } },
+  showPortrait(key) { if (!DB.sprites[key]) return; UI.portrait.key = key; UI.pop(UI.portrait); UI.push(UI.portrait); },
+  hidePortrait() { UI.pop(UI.portrait); UI.portrait.key = null; },
   hideMon() { UI.pop(UI.pic); UI.pic.species = null; },
 
   // --- Blenden (stufenweise wie auf dem Game Boy) ---

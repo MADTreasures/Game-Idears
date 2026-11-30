@@ -72,10 +72,10 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'spielst
     types: ['geist', 'psycho', 'stahl', 'pflanze'].map(t => t + ':' + DB.monsters.filter(m => m.types.includes(t)).length).join(' '), moves: DB.moves.length,
     learn: DB.monsters.every(m => m.learnset.every(l => Data.idx.moves[l.move]))
   }));
-  ok(data.n === 56 && data.spr && data.nos && data.learn, '56 Monster mit lückenlosen Lexikon-Nummern, vollständigen Grafiken und gültigen Attacken (' + data.moves + ' Attacken)');
+  ok(data.n === 87 && data.spr && data.nos && data.learn, '87 Monster mit lückenlosen Lexikon-Nummern, vollständigen Grafiken und gültigen Attacken (' + data.moves + ' Attacken)');
   ok(data.lines.join(' | ') === 'lohwolf@16>vulkanis@34 | lurchon@16>hydrax@34 | rankhorn@16>waldkron@34', 'Alle drei Starter haben drei Stufen: ' + data.lines.join(' | '));
   ok(data.evo === 'glaziel,lakengraf,geniux,wuergon,scherox,drakor,sockrates,albtraum,bohrox,fungor', 'Weiterentwicklungen: ' + data.evo);
-  ok(/geist:7/.test(data.types) && /psycho:7/.test(data.types), 'Mehr Geist- und Psycho-Monster: ' + data.types);
+  ok(+(data.types.match(/geist:(\d+)/) || [])[1] >= 7 && +(data.types.match(/psycho:(\d+)/) || [])[1] >= 7, 'Mehr Geist- und Psycho-Monster: ' + data.types);
   // Entwicklung im Kampf: Lohwolf Lv33 -> 34 -> Vulkanis
   await ev2(() => { G.party = []; const m = Mon.create('lohwolf', 33); m.exp = Mon.expFor(Mon.sp(m), 34) - 2; Mon.give(m); });
   fight = ev2(() => World.run(async () => { window.__res = await Battle.start({ kind: 'wild', enemy: [Mon.create('nagri', 5)] }); await World.afterBattle(window.__res, false); }));
