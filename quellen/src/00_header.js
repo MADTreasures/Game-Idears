@@ -2,7 +2,7 @@
    ANIMORA – MORGENROT   (Retro-RPG mit Spieleeditor; Engine und frühere Versionen hiessen "Leinenmeister")
    Die Monster heissen im Spiel ANIMORA (Mehrzahl ANIMORAS). Im Code und in den Daten bleibt es bei "Mon"/"monsters";
    die Spieltexte in den Quelldaten werden beim Bauen umbenannt (data/animora.js).
-   Engine-Version: 1.3.0   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
+   Engine-Version: 1.3.1   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
    ============================================================================
 
    Es gibt ZWEI Dateien mit demselben Aufbau aus zwei Script-Elementen:
@@ -25,6 +25,15 @@
                                    wieder voll editier- und exportierbar)
    LM_hasEditor() sagt zur Laufzeit, welche der beiden Dateien läuft. Bei Änderungen am Code beide
    Dateien neu erzeugen.
+
+   CHEAT-VERSION: Animora-Morgenrot-Cheat.html = das reine Spiel + das Modul Cheat (Quelle src/30_cheat.js, nur
+   build.js fügt es ein – es steht weder in der Spiel- noch in der Editor-Datei und wird von keinem Export
+   erzeugt). Gedacht NUR ZUM TESTEN. Im Hauptmenü steht zuoberst CHEATS (Einhängepunkt Menus.extra, im normalen
+   Spiel leer): ALLE ITEMS (je 99; wichtige Gegenstände nach Rückfrage), GELD, TEMPO 1x/2x/4x/8x (mehrere Ticks
+   je Bild), RENNEN, TELEPORT auf jede Karte (Cheat.entry sucht ein freies Feld vor einer Tür bzw. am Kartenrand),
+   alle MEDAILLEN, TEAM HEILEN, TEAM LEVEL +5, ANIMORA HOLEN, WILDE AN/AUS, GEGNER 1 LP, DURCH WAND.
+   In langen Listen blättert LINKS/RECHTS seitenweise. Eigener Spielstand: Schlüssel = normaler Schlüssel +
+   ".cheat"; ist er leer, wird beim Start der normale Stand hineinkopiert – der echte Stand wird nie geändert.
 
    TESTVERSION: Editor -> Projekt -> "Testversion exportieren" (Project.buildTrialHTML) erzeugt
    die reine Spieldatei (ohne Editor) mit dem Mini-Script  window.LM_TRIAL = {id, hours, until}.  Das Modul Trial
@@ -333,5 +342,9 @@
           Endgegnerin (sechs Animoras bis Level 48, Mamabär). Champion wird man erst dort (Flag "champion").
           Die Karten der Version 1.3 entstehen in data/maps.js auf einer "Leinwand" (cv/cvP/cvV/cvR) statt aus Textzeilen.
           Quellen liegen jetzt im Repository unter quellen/.
+   1.3.1  CHEAT-VERSION als eigene, vierte Datei (Animora-Morgenrot-Cheat.html, nur zum Testen): Menü CHEATS mit allen
+          Gegenständen, Geld, Tempo, Rennen, Teleport, Medaillen, Team-Hilfen, Schaltern für wilde Animoras, 1-LP-Gegner
+          und Wände; eigener Spielstand. Das normale Spiel bleibt unverändert bis auf den leeren Einhängepunkt
+          Menus.extra und das rollende Hauptmenü (8 Zeilen). tests/t30 prüft Cheats und Trennung.
    ============================================================================ */
 'use strict';

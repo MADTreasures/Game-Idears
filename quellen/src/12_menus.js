@@ -10,7 +10,8 @@ const Menus = {
       if (Menus.dexAvailable()) items.push(['LEXIKON', Menus.dex]);
       if (G.party.length) items.push(['ANIMORA', () => Menus.party({ mode: 'menu' })]);
       items.push(['BEUTEL', () => Menus.bag({ mode: 'field' })], ['PASS', Menus.card], ['MEDAILLEN', Menus.badges], ['SPEICHERN', Menus.save], ['OPTIONEN', Menus.options], ['ZURÜCK', null]);
-      const m = UI.openMenu({ x: 64, y: 0, w: 96, items: items.map(i => i[0]), sel: Math.min(sel, items.length - 1), onKey: k => k === 'start' });
+      for (const x of (Menus.extra || []).slice().reverse()) items.unshift(x);      // Zusatzeinträge (im normalen Spiel keine; die Cheat-Datei hängt hier CHEATS ein)
+      const m = UI.openMenu({ x: 64, y: 0, w: 96, rows: 8, items: items.map(i => i[0]), sel: Math.min(sel, items.length - 1), onKey: k => k === 'start' });
       const r = await m.choose(); m.close();
       if (r < 0 || typeof r === 'object' || !items[r][1]) return;
       sel = r; await items[r][1]();

@@ -1,6 +1,6 @@
 
 // ===== [01] KERN: Konstanten & Hilfsfunktionen ===============================
-const LM_VERSION = '1.3.0';
+const LM_VERSION = '1.3.1';
 const DATA_VERSION = 1;      // Version des Projekt-Datenformats (DB.version)
 const SAVE_VERSION = 1;      // Version des Spielstandformats (G.version)
 const SCREEN_W = 160, SCREEN_H = 144, TILE = 16;
