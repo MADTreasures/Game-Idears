@@ -71,13 +71,13 @@ const codeOf = html => { const a = html.indexOf('id="lm-engine">') + 15, b = htm
   ok(bag.ask === 1, 'Die Nachfrage nach den wichtigen Gegenständen steht auf NEIN (kein Versehen möglich)');
   await snap(page, 'Nachfrage wichtige Gegenstände');
   await press(page, 'up', 3); await press(page, 'a', 6);
-  await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.tb.on", 600);
+  await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.layers.includes(UI.tb)", 600);
   bag = await ev(() => ({ keys: DB.items.filter(i => i.cat === 'key').every(i => Bag.count(i.id) === 1), n: DB.items.length, all: DB.items.every(i => Bag.has(i.id)) }));
   ok(bag.keys && bag.all, 'Nach JA: alle ' + bag.n + ' Gegenstände im Beutel (wichtige je 1)');
 
   // GELD
   const money0 = await ev(() => G.money);
-  await choose('GELD'); await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.tb.on", 600);
+  await choose('GELD'); await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.layers.includes(UI.tb)", 600);
   ok(await ev(() => G.money) === money0 + 50000, 'GELD: $' + money0 + ' -> $' + (money0 + 50000));
 
   // TEMPO und RENNEN (Menütexte zeigen den Zustand)
@@ -96,7 +96,7 @@ const codeOf = html => { const a = html.indexOf('id="lm-engine">') + 15, b = htm
 
   // TEAM LEVEL +5 und ANIMORA HOLEN über das Menü
   const lv0 = await ev(() => G.party.map(m => m.level));
-  await choose('TEAM LEVEL'); await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.tb.on", 600);
+  await choose('TEAM LEVEL'); await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.layers.includes(UI.tb)", 600);
   const lv1 = await ev(() => G.party.map(m => m.level));
   ok(lv1.every((l, i) => l === Math.min(100, lv0[i] + 5)), 'TEAM LEVEL +5: ' + lv0.join() + ' -> ' + lv1.join());
   await choose('ANIMORA HOLEN'); m = await menu();
@@ -106,7 +106,7 @@ const codeOf = html => { const a = html.indexOf('id="lm-engine">') + 15, b = htm
   ok(pg.join() === '16,8,0', 'RECHTS/LINKS blättert seitenweise durch die Liste (Auswahl ' + pg.join(' -> ') + ')');
   const n0 = await ev(() => G.party.length);
   ok(await choose('087') === 'ok', 'Letztes Animora der Liste ist erreichbar (Liste rollt)');
-  await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.tb.on", 600);
+  await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.layers.includes(UI.tb)", 600);
   ok(await ev(n0 => G.party.length === n0 + 1 && G.party[n0].species === DB.monsters[86].id && G.caught[DB.monsters[86].id] === true, n0), 'Es ist im Team und im Lexikon eingetragen');
 
   // TELEPORT über das Menü: Aussenkarte -> Innenraum

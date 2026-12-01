@@ -114,9 +114,23 @@ const Cheat = {
     try { const h = document.getElementById('lm-keys'); if (h && h.textContent.indexOf('CHEATS') < 0) h.textContent = 'CHEAT-VERSION (nur zum Testen) · M/Start: Menü mit CHEATS · Links/Rechts blättert in langen Listen · ' + h.textContent; } catch (e) { }
     return title.apply(Title, arguments);
   };
-  // Tempo: zusätzliche Ticks je Bild (nicht im Schrittbetrieb der Tests)
-  const tick = Engine.tick; let inTick = false;
-  Engine.tick = function () { tick.call(Engine); if (Cheat.speed > 1 && !Engine.manual && !inTick) { inTick = true; try { for (let i = 1; i < Cheat.speed; i++) tick.call(Engine); } finally { inTick = false; } } };
+  // Tempo: zusätzliche Ticks je Bild (nicht im Schrittbetrieb der Tests). WICHTIG: Jeder Zusatz-Tick läuft als eigene Aufgabe
+  // (MessageChannel), nie mehrere Ticks direkt hintereinander. Die wartenden Abläufe (Menüs, Texte, Kämpfe) laufen erst weiter,
+  // wenn ein Tick ganz zu Ende ist; kämen zwei Ticks am Stück, hätte der zweite die Tastendrücke des ersten schon gelöscht,
+  // bevor ein Menü sie sieht – das Spiel hinge fest (Fehler in 1.3.1).
+  const tick = Engine.tick, chan = new MessageChannel(); let owed = 0, busy = false;
+  chan.port1.onmessage = () => {
+    busy = false;
+    if (owed <= 0 || Cheat.speed <= 1 || Engine.manual || Engine.editorOpen) { owed = 0; return; }
+    owed--; tick.call(Engine);
+    if (owed > 0) { busy = true; chan.port2.postMessage(0); }
+  };
+  Engine.tick = function () {
+    tick.call(Engine);
+    if (Cheat.speed > 1 && !Engine.manual) { owed = Math.min(owed + Cheat.speed - 1, Cheat.speed * 2); if (!busy) { busy = true; chan.port2.postMessage(0); } }   // langsame Geräte: Rückstand verfällt
+  };
+  // Tastenwiederholung in Menüs bleibt gleich schnell wie sonst (in echter Zeit) – sonst spränge der Zeiger bei 8x mehrere Zeilen je Tastendruck.
+  Input.rep = function (k) { const f = Engine.manual ? 1 : Math.max(1, Cheat.speed), h = Input.hold[k] | 0; return !!Input.hits[k] || (h > 16 * f && h % (5 * f) === 0); };
   // Rennen und durch Wände gehen (nur der Spieler; Kartenränder und Übergänge bleiben wie sie sind)
   const tryMove = World.tryMove;
   World.tryMove = function (dir) {

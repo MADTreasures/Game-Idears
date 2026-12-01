@@ -2,7 +2,7 @@
    ANIMORA – MORGENROT   (Retro-RPG mit Spieleeditor; Engine und frühere Versionen hiessen "Leinenmeister")
    Die Monster heissen im Spiel ANIMORA (Mehrzahl ANIMORAS). Im Code und in den Daten bleibt es bei "Mon"/"monsters";
    die Spieltexte in den Quelldaten werden beim Bauen umbenannt (data/animora.js).
-   Engine-Version: 1.3.1   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
+   Engine-Version: 1.3.2   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
    ============================================================================
 
    Es gibt ZWEI Dateien mit demselben Aufbau aus zwei Script-Elementen:
@@ -346,5 +346,9 @@
           Gegenständen, Geld, Tempo, Rennen, Teleport, Medaillen, Team-Hilfen, Schaltern für wilde Animoras, 1-LP-Gegner
           und Wände; eigener Spielstand. Das normale Spiel bleibt unverändert bis auf den leeren Einhängepunkt
           Menus.extra und das rollende Hauptmenü (8 Zeilen). tests/t30 prüft Cheats und Trennung.
+   1.3.2  CHEAT-VERSION: Mit TEMPO 2x/4x/8x hing das Spiel fest (A und B kamen nicht mehr an), weil mehrere Ticks direkt
+          hintereinander liefen und der zweite die Tastendrücke des ersten löschte, bevor ein Menü sie sah. Jetzt läuft
+          jeder Zusatz-Tick als eigene Aufgabe; die Tastenwiederholung bleibt in echter Zeit gleich. tests/t31 bedient die
+          Cheat-Datei in Echtzeit mit echten Tasten und mit den Touch-Tasten (Handy-Grösse) bei jedem Tempo.
    ============================================================================ */
 'use strict';
