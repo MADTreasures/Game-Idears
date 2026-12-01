@@ -9,4 +9,6 @@ Aus diesen Dateien werden `Animora-Morgenrot.html` (Spiel), `Animora-Morgenrot-E
 - `art/` – Pixelgrafik und Musik als Module (Zeichen `.0123` je Bildpunkt)
 - `build.js` – baut die drei HTML-Dateien: `node build.js --out <Pfad>/Animora-Morgenrot.html`
 - `tools_sheet.js`, `tools_maps.js` – Kontaktbögen für Grafiken und Kartenübersichten
+- `tools_galerie.js` – alle Animoras als Bildseiten (Nummer, Bild, Name, Typen, Entwicklung):
+  `node tools_galerie.js <Spiel.html> <Ausgabeordner>`
 - Tests liegen in `../tests` (`node tests/run_all.js`)
