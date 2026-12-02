@@ -82,7 +82,7 @@ module.exports = {
     const head = P.begin(blue).ell(64, 46, 34, 28).end();
     P.onPiece(head, () => down(P, [[50, 34], [76, 32], [64, 50], [42, 50], [86, 48], [62, 28]], '#2c4078', 0.4));
     P.onPiece(bodyId, () => down(P, [[44, 96], [64, 104], [84, 96], [54, 110], [76, 110], [34, 104], [94, 104]], '#2c4078', 0.4));
-    P.begin(blue, { round: 4 }).stroke([[58, 22], [54, 12], [46, 6]], 4, 1.4).stroke([[64, 20], [64, 10], [68, 2]], 4.5, 1.5).stroke([[70, 22], [76, 12], [84, 10]], 3.8, 1.3).end();
+    P.begin(blue, { round: 4 }).stroke([[58, 22], [54, 12], [46, 6]], 4, 1.4).stroke([[64, 20], [64, 11], [68, 4]], 4.5, 1.5).stroke([[70, 22], [76, 12], [84, 10]], 3.8, 1.3).end();
     // Schal mit Knoten im Nacken und zwei hängenden Enden
     const band = P.begin(scarf, { round: 6 }).stroke([[30, 64], [44, 70], [64, 72], [84, 70], [98, 64]], 7, 7).end();
     P.onPiece(band, () => { for (const x of [36, 52, 68, 84, 98]) P.dPoly([[x - 3, 60], [x + 3, 60], [x + 5, 80], [x - 1, 80]], SCARF2); });

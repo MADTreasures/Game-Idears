@@ -16,7 +16,7 @@ function tongue(P, x, y, a, l, w, c, draw) {
 function fire(P, deep, flame, list) {
   P.begin(deep, { round: 9 }); for (const t of list) tongue(P, ...t); P.end();
   P.begin(flame, { round: 7, shadow: 2 }); for (const t of list) tongue(P, t[0] + 1, t[1] + 3, t[2] + 2, t[3] * 0.56, t[4] * 0.6, t[5] * 0.8); P.end();
-  for (const t of list) tongue(P, t[0] + 1.5, t[1] + 4, t[2] + 2, t[3] * 0.28, t[4] * 0.3, t[5] * 0.5, pts => P.dPoly(pts, CORE));
+  for (const t of list) tongue(P, t[0] + 1.5, t[1] + 4, t[2] + 2, t[3] * 0.24, t[4] * 0.26, t[5] * 0.5, pts => P.dPoly(pts, CORE));
 }
 module.exports = {
   size: 160,
@@ -96,11 +96,12 @@ module.exports = {
     // Hals-/Brustfell, das seitlich hervorschaut
     P.begin(cream, { round: 6 }).poly([[38, 64], [42, 72], [36, 76], [44, 78], [42, 84], [52, 78], [76, 78], [86, 84], [84, 78], [92, 76], [86, 72], [90, 64], [64, 74]]).end();
     // Flammenmähne hinter dem Kopf (lodert seitlich und oben hervor) und den Rücken hinab
-    fire(P, deep, flame, [[48, 72, -134, 26, 11, -0.3], [80, 72, -46, 26, 11, 0.3], [46, 58, -118, 32, 11, -0.35], [82, 58, -62, 32, 11, 0.35], [54, 46, -100, 34, 11, -0.3], [74, 46, -80, 34, 11, 0.3]]);
+    fire(P, deep, flame, [[46, 70, -122, 26, 11, -0.3], [82, 70, -58, 26, 11, 0.3], [52, 56, -104, 34, 12, -0.3], [76, 56, -76, 34, 12, 0.3], [64, 50, -90, 38, 12, 0.2]]);
     fire(P, deep, flame, [[64, 102, -90, 20, 9, 0.2], [64, 88, -90, 22, 9, -0.25]]);
     // Kopf von hinten mit Ohren
-    const head = P.begin(fur).ell(64, 54, 24, 20).end();
-    P.toneShift(head, (x, y) => y > 66, 1);
+    const head = P.begin(fur, { round: 16 }).ell(64, 54, 24, 20).poly([[42, 54], [36, 60], [44, 62], [38, 68], [48, 68], [64, 72], [80, 68], [90, 68], [84, 62], [92, 60], [86, 54]]).end();
+    P.toneShift(head, (x, y) => y > 64, 1);
+    P.onPiece(head, () => { for (const s of [-1, 1]) P.dStroke([[64 + s * 10, 60], [64 + s * 16, 64]], 0.7, 0.5, '#b44a22'); });
     for (const s of [-1, 1]) { P.begin(fur, { round: 6 }).poly([[64 + s * 8, 42], [64 + s * 22, 10], [64 + s * 27, 12], [64 + s * 24, 48]]).end(); P.begin(ear, { round: 3, noShadow: true }).poly([[64 + s * 14, 38], [64 + s * 22, 18], [64 + s * 23, 42]]).end(); }
     // Flammenschopf auf dem Scheitel
     fire(P, deep, flame, [[64, 46, -90, 32, 10, 0.35], [58, 48, -112, 22, 8, -0.3], [70, 48, -68, 22, 8, 0.3]]);

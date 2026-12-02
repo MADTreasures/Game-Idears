@@ -93,7 +93,7 @@ module.exports = {
     const navy = P.mat(NAVY, { line: '#070a18' }), navyD = P.mat(NAVY.map((c, i) => NAVY[Math.min(4, i + 1)]), { line: '#05070f' }), satin = P.mat(SATIN, { line: '#070a18', gloss: true });
     const orange = P.mat(ORANGE, { line: '#5a2608', gloss: true, soft: 0.5 }), scarf = P.mat(SCARF, { line: '#4a0e18' }), steel = P.mat(STEEL, { line: '#262c3a', gloss: true });
     // wehendes Schalende nach links
-    wavyScarf(P, scarf, [[46, 54], [40, 50], [34, 46], [28, 46], [22, 48], [16, 46], [12, 40], [9, 37], [6, 36]], 5, 4.2, 2);
+    wavyScarf(P, scarf, [[46, 54], [40, 50], [34, 46], [28, 46], [22, 48], [16, 46], [12, 40], [9, 38], [7, 37]], 5, 4.2, 2);
     // Füsse mit Kufen
     for (const x of [44, 84]) {
       P.begin(steel, { round: 2, noShadow: true }).poly([[x - 12, 122], [x + 12, 122], [x + 13, 125], [x - 13, 125]]).end();

@@ -44,7 +44,13 @@ const FILE = require('./lib.js').FILE;
   });
   ok(modes.colored, 'Die HD-Bilder sind farbig');
   ok(modes.sil && modes.wh && modes.flip && modes.blink, 'Dunkle Silhouette (Entwicklung), weisser Trefferblitz, gespiegelt, Blinzeln');
-  ok(modes.classic, 'Kacheln und Trainerbilder bleiben im klassischen Game-Boy-Look');
+  ok(modes.classic, 'Kacheln und Trainerbilder behalten ihre klassische Pixelgrösse (eigene Farbpalette)');
+  const furn = await ev(() => {
+    const key = DB.tiles.find(t => t.name === 'Fernseher').sprite, alpha = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (!d[i]) n++; return n; };
+    const col = alpha(Gfx.get(key)); Opt.hd = false; Gfx.invalidate(); const cls = alpha(Gfx.get(key)); Opt.hd = true; Gfx.invalidate();
+    return { col, cls, n: Object.keys(DB.sfree || {}).length };
+  });
+  ok(furn.n >= 10 && furn.col > 20 && furn.cls === 0, 'Frei stehende Möbel: Im Modus FARBIG ist der Boden um den Fernseher durchsichtig (' + furn.col + ' Punkte), KLASSIK unverändert (' + JSON.stringify(furn) + ')');
 
   // ---------- 2) Kampf ----------
   await ev(() => { Mon.give(Mon.create('glutwelp', 20)); World.encCooldown = 1e9; G.flags.has_starter = true; G.flags.has_dex = true; World.run(async () => { const r = await Battle.start({ kind: 'wild', enemy: [Mon.create('quappel', 12)] }); await World.afterBattle(r, false); }); });      // wie im Spiel: danach wieder einblenden
@@ -57,7 +63,7 @@ const FILE = require('./lib.js').FILE;
     return { enemy: count(100, 4, 150, 50), player: count(4, 36, 68, 96), box: count(0, 100, 160, 144) };
   });
   ok(bat.enemy > 0.15 && bat.player > 0.15, 'Im Kampf erscheinen Gegner und eigenes Animora farbig (' + Math.round(bat.enemy * 100) + ' % / ' + Math.round(bat.player * 100) + ' % farbige Punkte)');
-  ok(bat.box === 0, 'Menü und Textfeld bleiben in den vier Grüntönen');
+  ok(bat.box === 0, 'Menü und Textfeld nutzen nur die vier Farben der Oberfläche');
   const fade = await ev(() => { Gfx.fade = 3; Engine.draw(); const r = Gfx.read().data; let n = 0, w = 0; const c0 = Gfx.pal[0]; for (let i = 0; i < r.length; i += 4) { n++; if (r[i] === c0[0] && r[i + 1] === c0[1] && r[i + 2] === c0[2]) w++; } Gfx.fade = 0; Engine.draw(); return w / n; });
   ok(fade > 0.98, 'Blende nach Weiss erfasst auch die farbigen Bilder (' + Math.round(fade * 100) + ' % weiss)');
   await ev(() => Bot.free(8000));

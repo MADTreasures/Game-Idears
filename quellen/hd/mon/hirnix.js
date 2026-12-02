@@ -39,7 +39,6 @@ module.exports = {
   size: 160,
   front(P, kind) {
     const L = '#4a1a38';
-    const brain = P.mat(BRAIN, { line: '#6a2650' }), gy = P.mat(BRAIN, { line: '#7e3062', soft: 0.6 }), brainD = P.mat(BRAIN.map((c, i) => BRAIN[Math.min(4, i + 1)]), { line: '#5a1e44' }), gyD = P.mat(BRAIN.map((c, i) => BRAIN[Math.min(4, i + 1)]), { line: '#6a2650', soft: 0.6 });
     const face = P.mat(FACE, { line: L }), tent = P.mat(TENT, { line: L }), tentD = P.mat(TENT.map((c, i) => TENT[Math.min(4, i + 1)]), { line: '#3a1028' });
     // hintere Fangarme
     for (const t of [[[58, 124], [54, 138], [58, 148], [54, 154]], [[100, 122], [106, 136], [102, 146], [108, 152]]]) P.begin(tentD, { round: 4 }).stroke(t, 5.5, 2.4).end();
@@ -68,7 +67,6 @@ module.exports = {
     for (const [x, y, s] of [[8, 96, 4], [152, 98, 4], [16, 116, 3], [146, 120, 3]]) sparkle(P, x, y, s, '#ffffff', '#c48ae8');
   },
   back(P) {
-    const brain = P.mat(BRAIN, { line: '#6a2650' }), gy = P.mat(BRAIN, { line: '#7e3062', soft: 0.6 });
     const face = P.mat(FACE, { line: '#4a1a38' }), tent = P.mat(TENT, { line: '#4a1a38' }), tentD = P.mat(TENT.map((c, i) => TENT[Math.min(4, i + 1)]), { line: '#3a1028' });
     for (const t of [[[48, 96], [44, 108], [48, 120]], [[80, 96], [84, 108], [80, 120]]]) P.begin(tentD, { round: 3 }).stroke(t, 4.5, 2).end();
     P.begin(face, { round: 16 }).ell(64, 86, 30, 20).end();

@@ -15,7 +15,7 @@ const tongue = (P, x, y, a, l, w, c, draw) => {
 function fire(P, deep, flame, list) {
   P.begin(deep, { round: 9 }); for (const t of list) tongue(P, ...t); P.end();
   P.begin(flame, { round: 7, shadow: 2 }); for (const t of list) tongue(P, t[0] + 1, t[1] + 3, t[2] + 2, t[3] * 0.56, t[4] * 0.6, t[5] * 0.8); P.end();
-  for (const t of list) tongue(P, t[0] + 1.5, t[1] + 4, t[2] + 2, t[3] * 0.26, t[4] * 0.28, t[5] * 0.5, pts => P.dPoly(pts, '#ffffff'));
+  for (const t of list) tongue(P, t[0] + 1.5, t[1] + 4, t[2] + 2, t[3] * 0.22, t[4] * 0.24, t[5] * 0.5, pts => P.dPoly(pts, '#ffffff'));
 }
 // glühender Lavariss (dunkelroter Rand, orange, gelber Kern)
 function crack(P, pts, w) { P.dStroke(pts, w * 1.5, w * 0.9, '#a8240e'); P.dStroke(pts, w, w * 0.6, '#ff7a1a'); P.dStroke(pts, w * 0.45, w * 0.3, '#ffe878'); }
@@ -34,7 +34,7 @@ module.exports = {
     // --- Schweif mit Felsringen und grosser Flamme ---
     P.begin(fur).stroke([[124, 98], [136, 90], [140, 76]], 11, 9).end();
     plate(P, rock, [[128, 98], [130, 86], [142, 82], [146, 92], [138, 98]], [[[134, 86], [138, 90], [137, 95]]]);
-    fire(P, deep, flame, [[140, 80, -94, 58, 15, 0.4], [133, 82, -126, 34, 11, 0.4], [145, 82, -70, 28, 10, -0.3]]);
+    fire(P, deep, flame, [[140, 80, -100, 56, 15, 0.38], [133, 82, -126, 34, 11, 0.4], [145, 82, -70, 28, 10, -0.3]]);
     // --- ferne Beine mit Beinschienen ---
     P.begin(furD).stroke([[80, 112], [78, 132], [78, 144]], 10, 8).end();
     P.begin(furD).stroke([[112, 108], [118, 126], [114, 140], [114, 144]], 11, 8).end();
@@ -59,7 +59,7 @@ module.exports = {
     P.begin(cream, { round: 10 }).poly([[44, 70], [58, 78], [72, 72], [84, 84], [84, 98], [78, 112], [74, 122], [70, 114], [66, 124], [60, 114], [54, 120], [50, 108], [42, 98], [40, 82]]).end();
     for (const z of [[[56, 90], [60, 98]], [[66, 100], [68, 108]], [[52, 102], [54, 110]], [[74, 88], [76, 96]]]) P.dStroke(z, 0.6, 0.4, '#d8a878');
     // --- mächtige Flammenmähne über Nacken und Schultern ---
-    fire(P, deep, flame, [[106, 80, -56, 34, 13, 0.45], [96, 74, -66, 46, 15, 0.45], [84, 66, -76, 54, 16, 0.45], [74, 56, -86, 50, 15, 0.45], [66, 48, -98, 40, 13, 0.45]]);
+    fire(P, deep, flame, [[116, 84, -48, 30, 12, 0.45], [106, 80, -58, 42, 14, 0.45], [96, 74, -68, 54, 16, 0.45], [84, 66, -78, 58, 17, 0.45], [74, 56, -88, 52, 16, 0.45], [66, 48, -100, 39, 14, 0.45]]);
     // Schulterplatte
     plate(P, rock, [[70, 88], [86, 80], [98, 90], [94, 106], [80, 112], [70, 102]], [[[78, 86], [84, 92], [80, 98], [86, 106]], [[84, 92], [92, 94]]]);
     // --- Kopf ---
@@ -106,30 +106,32 @@ module.exports = {
     fire(P, deep, flame, [[108, 86, -90, 40, 12, 0.4], [102, 88, -124, 26, 9, 0.4], [113, 88, -62, 22, 8, -0.3]]);
     // Hinterbeine mit Schienen
     for (const s of [-1, 1]) {
-      P.begin(furD).stroke([[64 + s * 24, 104], [64 + s * 25, 116]], 10, 9).end();
-      plate(P, rock, [[64 + s * 25 - 10, 110], [64 + s * 25 + 10, 110], [64 + s * 25 + 10, 122], [64 + s * 25 - 10, 122]], []);
-      for (const k of [-6, 0, 6]) P.begin(claw, { round: 2, noShadow: true }).poly([[64 + s * 25 + k - 2.5, 122], [64 + s * 25 + k + 2.5, 122], [64 + s * 25 + k, 126]]).end();
+      const x = 64 + s * 25;
+      P.begin(furD).stroke([[x, 102], [x, 116]], 10, 9).end();
+      plate(P, rock, [[x - 11, 112], [x - 6, 106], [x + 6, 106], [x + 11, 112], [x + 11, 122], [x - 11, 122]], [[[x - s * 2, 108], [x + s * 1, 114], [x - s * 1, 119]]], { round: 5 });
+      for (const k of [-7, 0, 7]) P.begin(claw, { round: 2, noShadow: true }).poly([[x + k - 2.5, 121], [x + k + 2.5, 121], [x + k, 126]]).end();
     }
     // massiger Rumpf
-    const body = P.begin(fur, { round: 24 }).ell(64, 96, 36, 21).ell(64, 78, 28, 18).end();
-    P.toneShift(body, (x, y) => y > 108, 1);
+    const body = P.begin(fur, { round: 24 }).ell(64, 96, 36, 20).ell(64, 80, 28, 18).end();
+    P.toneShift(body, (x, y) => y > 106, 1);
     // Rückenplatten links und rechts der Wirbelsäule
     for (const s of [-1, 1]) {
-      plate(P, rock, [[64 + s * 8, 74], [64 + s * 26, 76], [64 + s * 32, 92], [64 + s * 22, 100], [64 + s * 10, 92]].map(p => [p[0], p[1]]), [[[64 + s * 16, 80], [64 + s * 22, 86], [64 + s * 18, 94]]]);
-      plate(P, rock, [[64 + s * 18, 102], [64 + s * 34, 98], [64 + s * 36, 110], [64 + s * 24, 114]], [[[64 + s * 26, 102], [64 + s * 30, 108]]]);
+      plate(P, rock, [[64 + s * 8, 76], [64 + s * 24, 76], [64 + s * 31, 90], [64 + s * 22, 98], [64 + s * 10, 92]], [[[64 + s * 14, 79], [64 + s * 19, 85], [64 + s * 16, 90], [64 + s * 21, 95]], [[64 + s * 19, 85], [64 + s * 26, 86]]]);
+      plate(P, rock, [[64 + s * 20, 102], [64 + s * 33, 98], [64 + s * 36, 108], [64 + s * 26, 113]], [[[64 + s * 26, 101], [64 + s * 29, 106], [64 + s * 27, 110]]]);
     }
+    fire(P, deep, flame, [[64, 104, -90, 22, 10, 0.25], [64, 90, -90, 24, 10, -0.25]]);
+    // Halsfell
     P.begin(cream, { round: 6 }).poly([[34, 66], [38, 74], [32, 78], [42, 80], [40, 86], [50, 80], [78, 80], [88, 86], [86, 80], [96, 78], [90, 74], [94, 66], [64, 76]]).end();
-    // Flammenmähne hinter dem Kopf
-    fire(P, deep, flame, [[46, 70, -128, 30, 13, -0.3], [82, 70, -52, 30, 13, 0.3], [50, 52, -108, 40, 14, -0.35], [78, 52, -72, 40, 14, 0.35]]);
-    fire(P, deep, flame, [[64, 104, -90, 22, 10, 0.2], [64, 90, -90, 26, 10, -0.25]]);
-    // Kopf von hinten mit Ohren und Felshelm
-    const head = P.begin(fur).ell(64, 54, 25, 21).end();
+    // Flammenmähne hinter dem Kopf (lodert nach oben)
+    fire(P, deep, flame, [[44, 70, -120, 30, 13, -0.3], [84, 70, -60, 30, 13, 0.3], [50, 56, -104, 40, 14, -0.3], [78, 56, -76, 40, 14, 0.3], [64, 50, -90, 46, 14, 0.2]]);
+    // Kopf von hinten: Wangenfell, Ohren, Felshelm, Flammenschopf
+    const head = P.begin(fur, { round: 16 }).ell(64, 56, 24, 20).poly([[40, 56], [34, 62], [42, 64], [36, 70], [46, 70], [64, 74], [82, 70], [92, 70], [86, 64], [94, 62], [88, 56]]).end();
     P.toneShift(head, (x, y) => y > 66, 1);
     for (const s of [-1, 1]) {
-      P.begin(fur, { round: 6 }).poly([[64 + s * 8, 42], [64 + s * 22, 10], [64 + s * 28, 12], [64 + s * 25, 48]]).end();
-      P.begin(furD, { round: 3, noShadow: true }).poly([[64 + s * 14, 38], [64 + s * 22, 18], [64 + s * 24, 42]]).end();
+      P.begin(fur, { round: 6 }).poly([[64 + s * 8, 44], [64 + s * 22, 12], [64 + s * 28, 14], [64 + s * 25, 50]]).end();
+      P.begin(furD, { round: 3, noShadow: true }).poly([[64 + s * 14, 40], [64 + s * 22, 20], [64 + s * 24, 44]]).end();
     }
-    plate(P, rock, [[48, 44], [56, 36], [72, 36], [80, 44], [74, 52], [54, 52]], [[[58, 40], [64, 46], [70, 42]]]);
-    fire(P, deep, flame, [[64, 40, -90, 28, 10, 0.35], [58, 42, -114, 18, 7, -0.3], [70, 42, -66, 18, 7, 0.3]]);
+    plate(P, rock, [[46, 48], [52, 38], [64, 34], [76, 38], [82, 48], [76, 58], [64, 62], [52, 58]], [[[56, 42], [62, 48], [58, 54]], [[62, 48], [70, 46], [74, 52]]], { round: 7 });
+    fire(P, deep, flame, [[64, 38, -90, 26, 10, 0.35], [58, 40, -116, 16, 7, -0.3], [70, 40, -64, 16, 7, 0.3]]);
   }
 };

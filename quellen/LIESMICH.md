@@ -6,13 +6,15 @@ Aus diesen Dateien werden `Animora-Morgenrot.html` (Spiel), `Animora-Morgenrot-E
 - `src/` – Programmcode in Abschnitten (00 Kopfdokumentation … 13 Hauptprogramm, 20 Editor, 30 Cheats – nur in der Cheat-Datei)
 - `hd/` – die neu gezeichneten, farbigen Animora-Bilder in 4-facher Auflösung (seit 1.5): `hd/mon/<id>.js` je Animora,
   Malwerkzeug `hd/hdpaint.js`, Anleitung `hd/ANLEITUNG.md`; Vorschau: `cd hd && node render.js <id>` -> `hd/out/<id>.png`
-- `data/farbwelt.js` – Farbregeln der Spielwelt für den Modus BILDER FARBIG (Palette je Kachel, Figur, Gegenstand)
+- `data/farbwelt.js` – Farbregeln der Spielwelt für den Modus BILDER FARBIG (Palette je Kachel, Figur, Gegenstand;
+  Liste der frei stehenden Möbel, um die der echte Boden sichtbar bleibt)
 - `data/content.js`, `data/maps.js` – Spielinhalte und Karten; `data/make_data.js` setzt alles zum Projekt-JSON zusammen,
   `data/animora.js` benennt beim Bauen "Monster" in "Animora(s)" um
 - `art/` – Pixelgrafik und Musik als Module (Zeichen `.0123` je Bildpunkt)
 - `build.js` – baut die drei HTML-Dateien: `node build.js --out <Pfad>/Animora-Morgenrot.html`
 - `tools_sheet.js`, `tools_maps.js` – Kontaktbögen für Grafiken und Kartenübersichten
-- `tools_galerie.js` – alle Animoras als Bildseiten (Nummer, Bild, Name, Typen, Entwicklung):
+- `tools_galerie.js` – alle Animoras als Bildseiten (Nummer, Bild, Name, Typen, Entwicklung; im Modus FARBIG die
+  HD-Bilder mit Rückansicht):
   `node tools_galerie.js <Spiel.html> <Ausgabeordner>`
 - `tools_atlas.js` – Kartenatlas: Weltkarte und jede Karte beschriftet (nummerierte Ausgänge mit Ziel und Seitenzahl,
   Trainer mit Team und Sichtlinie, Gegenstände, Personen, Besonderes, wilde Animoras):
