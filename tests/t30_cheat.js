@@ -105,9 +105,9 @@ const codeOf = html => { const a = html.indexOf('id="lm-engine">') + 15, b = htm
   await press(page, 'right', 3); await press(page, 'right', 3); const pg = [(await menu()).sel]; await press(page, 'left', 3); pg.push((await menu()).sel); await press(page, 'left', 3); await press(page, 'left', 3); pg.push((await menu()).sel);
   ok(pg.join() === '16,8,0', 'RECHTS/LINKS blättert seitenweise durch die Liste (Auswahl ' + pg.join(' -> ') + ')');
   const n0 = await ev(() => G.party.length);
-  ok(await choose('087') === 'ok', 'Letztes Animora der Liste ist erreichbar (Liste rollt)');
+  ok(await choose(String(await ev(() => DB.monsters.length)).padStart(3, '0')) === 'ok', 'Letztes Animora der Liste ist erreichbar (Liste rollt)');
   await mash(page, "(() => { const m = window.__menu(); return m && m.title === 'CHEATS'; })() && !UI.layers.includes(UI.tb)", 600);
-  ok(await ev(n0 => G.party.length === n0 + 1 && G.party[n0].species === DB.monsters[86].id && G.caught[DB.monsters[86].id] === true, n0), 'Es ist im Team und im Lexikon eingetragen');
+  ok(await ev(n0 => G.party.length === n0 + 1 && G.party[n0].species === DB.monsters[DB.monsters.length - 1].id && G.caught[DB.monsters[DB.monsters.length - 1].id] === true, n0), 'Es ist im Team und im Lexikon eingetragen');
 
   // TELEPORT über das Menü: Aussenkarte -> Innenraum
   ok(await choose('TELEPORT') === 'ok', 'TELEPORT gewählt');

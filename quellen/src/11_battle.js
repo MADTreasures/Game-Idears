@@ -564,6 +564,30 @@ const Battle = {
         for (let i = 0; i < 6; i++) { const a = Math.PI * (0.05 + i * 0.18), r0 = 13 + k * 1.5, r1 = r0 + 5; Gfx.line(Math.round(p.x + Math.cos(a) * r0), Math.round(p.y + 6 + Math.sin(a) * r0 * 0.7), Math.round(p.x + Math.cos(a) * r1), Math.round(p.y + 6 + Math.sin(a) * r1 * 0.7), 3); }
       });
     },
+    // Kronenblitz (DONRATH): Funken sammeln sich am Anwender, über dem Gegner wächst Zacke um Zacke eine Krone aus Blitzen,
+    // dann schlagen aus ihr drei Blitze ein – und die Krone zerfällt.
+    crown: async (p, t, u) => {
+      const s = Battle.pos(u), cy = Math.max(10, p.y - 32), W = 18, pts = [];
+      for (let i = 0; i <= 6; i++) pts.push([p.x - W + i * 6, cy - (i & 1 ? 7 : 0)]);
+      const crown = (n, shade) => {
+        for (let i = 0; i < Math.min(n, 6); i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; Gfx.line(x0, y0 + 1, x1, y1 + 1, 3); Gfx.line(x0, y0, x1, y1, shade); Gfx.line(x0, y0 - 1, x1, y1 - 1, 3); }
+        if (n >= 6) { Gfx.rect(p.x - W, cy + 1, W * 2 + 1, 1, shade); Gfx.rect(p.x - W, cy + 2, W * 2 + 1, 1, 3); for (let i = 1; i < 6; i += 2) Battle.star(pts[i][0], pts[i][1] - 2, 2, 3); }      // Funken auf den Zacken
+      };
+      await Battle.fx(8, k => { for (let i = 0; i < 4; i++) { const a = k * 0.6 + i * 1.57, r = 14 - k; Gfx.rect(Math.round(s.x + Math.cos(a) * r), Math.round(s.y - 20 + Math.sin(a) * r * 0.6), 2, 2, 3); } });
+      await Battle.fx(14, k => crown(k >> 1, (k & 2) ? 0 : 1));
+      Gfx.invert = true; await wait(2); Gfx.invert = false;
+      Sound.sfx('hit_super'); Battle.v.shake = 10;
+      await Battle.fx(14, k => {
+        crown(6, k & 1 ? 0 : 1);
+        for (const bx of [p.x - 12, p.x, p.x + 12]) {
+          let x = bx, y = cy + 3; const end = Math.min(p.y + 14, cy + 3 + (k + 1) * 6);
+          while (y < end) { const nx = x + (((y >> 2) & 1) ? 3 : -3), ny = Math.min(end, y + 5); Gfx.line(x - 1, y, nx - 1, ny, 3); Gfx.line(x, y, nx, ny, 0); Gfx.line(x + 1, y, nx + 1, ny, 3); x = nx; y = ny; }
+        }
+        if (k > 6) { Battle.star(p.x - 12, p.y + 12, 2 + (k - 6), 3); Battle.star(p.x + 12, p.y + 12, 2 + (k - 6), 3); }
+      });
+      Gfx.invert = true; await wait(2); Gfx.invert = false;
+      await Battle.fx(8, k => crown(6 - (k >> 1) * 2, 1));
+    },
     status: async p => { await Battle.fx(24, k => { for (let i = 0; i < 4; i++) { const y = p.y - 14 + i * 8; for (let x = -16; x < 16; x += 2) Gfx.rect(p.x + x, y + Math.round(Math.sin((x + k * 2) / 4) * 2), 2, 1, 3); } }); }
   },
 

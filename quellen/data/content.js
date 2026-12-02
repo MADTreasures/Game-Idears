@@ -200,7 +200,9 @@ const moves = [
   mv('tackersalve', 'Tackersalve', 'buero', 'phys', 80, 90, 10, 'slash', 'hit', 'Klack, klack, klack! Eine Salve Heftklammern.'),
   mv('blendwerk', 'Blendwerk', 'glitzer', 'status', 0, 90, 15, 'glitter', 'psy', 'Gleissendes Funkeln blendet den Gegner.', [{ k: 'status', status: 'blind' }]),
   mv('glitzerbombe', 'Glitzerbombe', 'glitzer', 'spec', 85, 90, 10, 'glitter', 'spark', 'Glitzer überall. Kann den Gegner blenden.', [{ k: 'status', status: 'blind', chance: 20 }]),
-  mv('nietenhagel', 'Nietenhagel', 'stahl', 'phys', 65, 95, 15, 'rock', 'hit', 'Ein Hagel aus Nieten und Muttern.')
+  mv('nietenhagel', 'Nietenhagel', 'stahl', 'phys', 65, 95, 15, 'rock', 'hit', 'Ein Hagel aus Nieten und Muttern.'),
+  // Version 1.4: Signatur-Attacke von DONRATH (eigene Animation "crown": Blitzkrone über dem Gegner, drei Einschläge)
+  mv('kronenblitz', 'Kronenblitz', 'elektro', 'spec', 110, 90, 5, 'crown', 'spark', 'Die Blitzkrone entlädt sich über dem Gegner. Kann paralysieren.', [{ k: 'status', status: 'para', chance: 30 }])
 ];
 
 const ls = s => s.trim().split(/\s+/).map(p => { const [l, m] = p.split(':'); return { level: +l, move: m }; });
@@ -310,6 +312,8 @@ const monsters = [
   mon(86, 'schlundor', 'Schlundor', 'Schlund', ['boden', 'geist'], [100, 110, 90, 85, 35], 30, 200, '1:staubwolke 1:schattenstoss 10:buddelhieb 18:verschlinger 24:erdstoss 30:abgrund 36:gruselschrei 42:fallgrube 48:urgewalt', null, 'Ein Loch mit Zähnen. Was hineinfällt, hört man lange fallen. Ein Aufprall wurde nie gehört.', { idle: 'none' }),
   // Das Animora der Endgegnerin (Mama des Rivalen). In freier Wildbahn extrem selten.
   mon(87, 'mamabaer', 'Mamabär', 'Bärenmama', ['normal', 'kampf'], [115, 120, 100, 70, 80], 10, 240, '1:rempler 1:gebell 1:handkante 20:kampfschrei 30:kniestoss 38:baerenhug 44:nudelholz 50:urgewalt 55:standpauke', null, 'Die stärkste Mama der Welt. Schützt ihre Jungen mit Nudelholz und fester Umarmung.', { growth: 'slow' }),
+  // Version 1.4: zweites legendäres Animora – lebt im Sturmwald hinter der Siegerstrasse, folgt nur der Meisterleine
+  mon(88, 'donrath', 'Donrath', 'Sturmkrone', ['elektro', 'flug'], [95, 90, 85, 125, 115], 3, 260, '1:boee 1:zapper 1:schwingenhieb 1:blitzschlag 30:laehmfunke 36:federsturm 40:donnerkeil 45:kronenblitz 50:sturzflug 56:kurzschluss', null, 'Ein geflügelter Hirsch. Zwischen seinen goldenen Geweihspitzen formt sich eine Krone aus Blitzen.', { growth: 'slow', needLeash: 'meisterleine' })
 ];
 
 // Zusätzliche Attacken der Version 1.2, einsortiert nach Level (schwache früh, starke spät).
@@ -477,6 +481,9 @@ const trainers = [
   tr('liga3', 'Meister', 'Volt', 'volt', 'tr_volt', [['voltigo', 39], ['bohrox', 39], ['discora', 40], ['magnatron', 40], ['gewittor', 41]], 5000, 'Ich bin Volt, Meister von Stahl und Strom.\n\nMeine Maschinen laufen wie geschmiert. Du gleich nicht mehr.', 'Sicherung durchgebrannt.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 2 }] }),
   tr('liga4', 'Meisterin', 'Lin', 'lin', 'tr_lin', [['lakengraf', 41], ['sockrates', 41], ['lindwurm', 42], ['drakor', 42], ['schlundor', 43]], 5500, 'Ich bin Lin. Drachen und Geister folgen mir aufs Wort.\n\nHinter mir wartet nur noch einer. Aber an mir kommt niemand vorbei.', 'Die Drachen verneigen sich. Geh.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 2 }] }),
   tr('mama', 'Mama von', '{RIVAL}', 'mama', 'tr_mama', [['zottelux', 45], ['brummbar', 45], ['frackel', 46], ['kristallo', 46], ['lindwurm', 47], ['mamabaer', 48]], 12000, '', 'Na also. Geht doch. Du bist wirklich gut, Kind.', '', { sight: 0, ai: 'smart', items: [{ item: 'hypertrank', n: 3 }] }),
+  // Version 1.4: Sturmwald (hinter der Siegerstrasse)
+  tr('wald1', 'Rangerin', 'Sina', 'woman', 'tr_girl', [['federix', 37], ['gewittor', 38]], 2300, 'Im Sturmwald fängt man kein Animora. Man verdient sich seinen Respekt!', 'Respekt. Den hast du dir verdient.', 'Oben bei den Ruinen thront es: der Hirsch mit der Blitzkrone.'),
+  tr('wald2', 'Sturmjäger', 'Ole', 'punk', 'tr_teen', [['voltigo', 37], ['magnatron', 38], ['discora', 38]], 2400, 'Ich warte seit Wochen auf den perfekten Blitz. Und du stehst mir im Licht!', 'Wie vom Blitz getroffen ...', 'DONRATH folgt nur einer MEISTERLEINE. Mit allem anderen lacht es dich aus.')
 ];
 
 const has = g => [{ k: 'hasBadge', gym: g }];

@@ -1,7 +1,7 @@
 // Baut das komplette Projekt-JSON des Grundspiels aus Grafik-, Audio- und Inhaltsmodulen.
 'use strict';
 const tilesArt = require('../art/art_tiles.js'), charsArt = require('../art/art_chars.js'), monArt = require('../art/art_mon.js'), audio = require('../art/audio_data.js');
-const ART2 = ['art_tiles2', 'art_chars2', 'art_mon2a', 'art_mon2b', 'art_mon2c', 'art_ramboss', 'art_bike', 'art_mon3a', 'art_mon3b', 'art_mon3c', 'art_moor', 'art_expr1', 'art_expr2', 'art_expr3', 'art_expr4', 'art_mon4a', 'art_mon4b', 'art_mon4c', 'art_mon4d', 'art_chars3', 'art_krone'].filter(n => require('fs').existsSync(require('path').join(__dirname, '..', 'art', n + '.js'))).map(n => require('../art/' + n + '.js').sprites);
+const ART2 = ['art_tiles2', 'art_chars2', 'art_mon2a', 'art_mon2b', 'art_mon2c', 'art_ramboss', 'art_bike', 'art_mon3a', 'art_mon3b', 'art_mon3c', 'art_moor', 'art_expr1', 'art_expr2', 'art_expr3', 'art_expr4', 'art_mon4a', 'art_mon4b', 'art_mon4c', 'art_mon4d', 'art_chars3', 'art_krone', 'art_donrath'].filter(n => require('fs').existsSync(require('path').join(__dirname, '..', 'art', n + '.js'))).map(n => require('../art/' + n + '.js').sprites);
 const C = require('./content.js');
 // [id, sprite-Kurzname, Anzeigename, solid, kind, frames]
 const TILE_DEFS = [
@@ -37,7 +37,9 @@ const TILE_DEFS = [
   [150, 'moor', 'Moorboden', 0], [151, 'swamp_a', 'Sumpfwasser', 1, 'water', ['t_swamp_a', 't_swamp_b'], 30], [152, 'deadtree', 'Kahler Baum', 1, '', ['t_deadtree', 't_deadtree_b'], 64], [153, 'oldstone', 'Gedenkstein', 1],
   [154, 'lantern_a', 'Laterne', 1, '', ['t_lantern_a', 't_lantern_b'], 16], [155, 'reed', 'Schilf', 1], [156, 'pumpkin', 'Kürbis', 1], [157, 'sign_ghost', 'Emblem Spuk-Arena', 1],
   [158, 'floor_spook', 'Alte Dielen', 0], [159, 'candle', 'Kerzenständer', 1], [160, 'crystal', 'Kristallkugel', 1], [161, 'curtain', 'Wand mit Vorhang', 1],
-  [162, 'ice', 'Eis (rutschig)', 0, 'ice']
+  [162, 'ice', 'Eis (rutschig)', 0, 'ice'],
+  // --- Sturmwald (Version 1.4) ---
+  [170, 'flagstone', 'Steinplatten', 0], [171, 'ruin_col', 'Säulenstumpf', 1], [172, 'ruin_wall', 'Ruinenmauer', 1]
 ];
 const CHARSETS = [['mama', 'Mama des Rivalen'], ['figaro', 'Meister Figaro'], ['frieda', 'Meisterin Frieda'], ['volt', 'Meister Volt'], ['lin', 'Meisterin Lin'], ['selma', 'Selma'], ['medium', 'Medium'], ['ghostfan', 'Geisterfan'], ['bike', 'Spieler auf dem Velo'], ['falk', 'Falk'], ['polly', 'Polly'], ['urs', 'Urs'], ['stempel', 'Dr. Stempel'], ['worker', 'Arbeiter'], ['office', 'Beamter'], ['senn', 'Senn'], ['fisher', 'Angler'], ['teen', 'Teenie'], ['punk', 'Punk'], ['kid', 'Kind'], ['sailor', 'Matrose'], ['hero', 'Spieler'], ['rival', 'Rivale'], ['mom', 'Mutter'], ['prof', 'Professor'], ['boy', 'Junge'], ['girl', 'Mädchen'], ['man', 'Mann'], ['woman', 'Frau'], ['oldman', 'Opa'], ['oldwoman', 'Oma'], ['nurse', 'Pflegerin'], ['clerk', 'Verkäufer'], ['digger', 'Gräber'], ['leader', 'Arenaleiterin']];
 

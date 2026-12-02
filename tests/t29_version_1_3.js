@@ -67,14 +67,14 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   // ---------- 4) 87 Animoras ----------
   const mons = await ev(() => {
     const wild = new Set(); DB.maps.forEach(m => m.encounters.forEach(t => t.slots.forEach(s => wild.add(s.species))));
-    const got = new Set(wild); ['glutwelp', 'quappel', 'sprossel', 'ramboss', 'kiesling', 'flaschi'].forEach(x => got.add(x)); let grow = true; while (grow) { grow = false; for (const m of DB.monsters) if (got.has(m.id)) for (const e of m.evolutions) if (!got.has(e.to)) { got.add(e.to); grow = true; } if (got.has('gueselsack') && !got.has('gueselmob')) { got.add('gueselmob'); grow = true; } }
-    const neu = DB.monsters.filter(m => m.no > 56), nag = DB.sprites.mon_nagri_front.px.join();
+    const got = new Set(wild); ['glutwelp', 'quappel', 'sprossel', 'ramboss', 'donrath', 'kiesling', 'flaschi'].forEach(x => got.add(x)); let grow = true; while (grow) { grow = false; for (const m of DB.monsters) if (got.has(m.id)) for (const e of m.evolutions) if (!got.has(e.to)) { got.add(e.to); grow = true; } if (got.has('gueselsack') && !got.has('gueselmob')) { got.add('gueselmob'); grow = true; } }
+    const neu = DB.monsters.filter(m => m.no > 56 && m.no <= 87)       // die 31 Neuen der Version 1.3 (Nr. 88 Donrath kam mit 1.4), nag = DB.sprites.mon_nagri_front.px.join();
     return { n: DB.monsters.length, nos: DB.monsters.every((m, i) => m.no === i + 1), neu: neu.length, evo: neu.filter(m => DB.monsters.some(x => x.evolutions.some(e => e.to === m.id))).length,
       noGet: DB.monsters.filter(m => !got.has(m.id)).map(m => m.id), art: neu.filter(m => ['front', 'back', 'icon', 'blink', 'ouch'].every(k => DB.sprites[m.sprites[k]]) && DB.sprites[m.sprites.front].px.join() !== nag).length,
       learn: neu.filter(m => m.learnset.length >= 6 && m.learnset.every((l, i) => Data.idx.moves[l.move] && (i === 0 || l.level >= m.learnset[i - 1].level))).length, moves: DB.moves.length,
       old3: ['nebling>nebulor', 'orakli>orakulon', 'bodenlos>schlundor'].every(s => { const [a, b] = s.split('>'); return Data.mon(a).evolutions.some(e => e.to === b); }), texts: neu.every(m => m.desc && m.kind && m.name.length <= 10 && m.kind.length <= 10) };
   });
-  ok(mons.n === 87 && mons.nos && mons.neu === 31, mons.n + ' Animoras (31 neue), Lexikon-Nummern lückenlos');
+  ok(mons.n === 88 && mons.nos && mons.neu === 31, mons.n + ' Animoras (31 neue in 1.3), Lexikon-Nummern lückenlos');
   ok(mons.evo >= 15 && mons.old3, mons.evo + ' der neuen sind Weiterentwicklungen; NEBLING, ORAKLI und BODENLOS haben jetzt eine zweite Stufe');
   ok(mons.noGet.length === 0, 'Jedes Animora ist im Spiel erhältlich (wild, geschenkt oder durch Entwicklung)' + (mons.noGet.length ? ' – fehlt: ' + mons.noGet.join() : ''));
   ok(mons.art === 31, 'Alle 31 neuen Animoras haben eigene Bilder (vorne, hinten, Menü, Blinzeln, getroffen): ' + mons.art + ' von 31');

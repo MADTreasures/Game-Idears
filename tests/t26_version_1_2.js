@@ -72,7 +72,7 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'spielst
     types: ['geist', 'psycho', 'stahl', 'pflanze'].map(t => t + ':' + DB.monsters.filter(m => m.types.includes(t)).length).join(' '), moves: DB.moves.length,
     learn: DB.monsters.every(m => m.learnset.every(l => Data.idx.moves[l.move]))
   }));
-  ok(data.n === 87 && data.spr && data.nos && data.learn, '87 Monster mit lückenlosen Lexikon-Nummern, vollständigen Grafiken und gültigen Attacken (' + data.moves + ' Attacken)');
+  ok(data.n === 88 && data.spr && data.nos && data.learn, '88 Monster mit lückenlosen Lexikon-Nummern, vollständigen Grafiken und gültigen Attacken (' + data.moves + ' Attacken)');
   ok(data.lines.join(' | ') === 'lohwolf@16>vulkanis@34 | lurchon@16>hydrax@34 | rankhorn@16>waldkron@34', 'Alle drei Starter haben drei Stufen: ' + data.lines.join(' | '));
   ok(data.evo === 'glaziel,lakengraf,geniux,wuergon,scherox,drakor,sockrates,albtraum,bohrox,fungor', 'Weiterentwicklungen: ' + data.evo);
   ok(+(data.types.match(/geist:(\d+)/) || [])[1] >= 7 && +(data.types.match(/psycho:(\d+)/) || [])[1] >= 7, 'Mehr Geist- und Psycho-Monster: ' + data.types);

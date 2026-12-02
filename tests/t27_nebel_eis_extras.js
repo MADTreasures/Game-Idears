@@ -216,7 +216,7 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
 
   // ---------- 9) Mimik und Animation ----------
   const expr = await ev(() => ({ all: DB.monsters.every(m => DB.sprites[m.sprites.blink] && DB.sprites[m.sprites.ouch]), diff: DB.monsters.filter(m => { const f = DB.sprites[m.sprites.front], b = DB.sprites[m.sprites.blink], h = DB.sprites[m.sprites.ouch]; return b.w === f.w && b.h === f.h && h.w === f.w && b.px.join() !== f.px.join() && h.px.join() !== f.px.join() && h.px.join() !== b.px.join(); }).length, hero: ['tr_hero_back', 'tr_hero_back_b', 'tr_hero_back_c'].every(k => DB.sprites[k]) }));
-  ok(expr.all && expr.diff === 87 && expr.hero, 'Alle 87 Animoras haben eigene Bilder fürs Blinzeln und für "getroffen"; der Spieler hat Wurf-Bilder');
+  ok(expr.all && expr.diff === 88 && expr.hero, 'Alle 88 Animoras haben eigene Bilder fürs Blinzeln und für "getroffen"; der Spieler hat Wurf-Bilder');
   await ev(() => { window.__keys = {}; const g = Gfx.get; Gfx.get = function (k, a, b) { window.__keys[k + (b ? '#' + b : '')] = (window.__keys[k + (b ? '#' + b : '')] || 0) + 1; return g.apply(Gfx, arguments); }; });
   fight = ev(() => World.run(async () => { window.__res = await Battle.start({ kind: 'wild', enemy: [Mon.create('kiesling', 45)] }); await World.afterBattle(window.__res, false); }));
   await mash(page, "Battle.active && UI.layers.some(l => l.o && l.o.cols === 2)", 2500);

@@ -350,6 +350,18 @@ const World = {
   // Schwebende Teilchen über der Karte (Map.ambient): Schnee, Blätter, Staub, Glitzer, Papier, Fliegen.
   drawAmbient(kind) {
     const a = World.anim;
+    // Gewitter (Sturmwald): schräger Regen; etwa alle 9 Sekunden zuckt ein Blitz über den Himmel und das Bild hellt kurz auf
+    // (nur jede zweite Zeile, kein greller Vollbild-Blitz).
+    if (kind === 'storm') {
+      for (let i = 0; i < 22; i++) { const s = (i * 7919) % 101, x = Math.round((s * 37 + a * 1.2) % 176 - 8), y = Math.round((s * 53 + a * 4.5 + i * 13) % 160 - 8); Gfx.line(x, y, x - 2, y + 5, 2); }
+      const t = a % 540;
+      if (t < 10) {
+        if (t < 4) for (let y = t & 1; y < 144; y += 2) Gfx.rect(0, y, 160, 1, 0);
+        let x = 24 + ((a / 540 | 0) * 53) % 112, y = 0;
+        for (let k = 0; k < 6; k++) { const nx = x + ((k & 1) ? 5 : -5), ny = y + 7; Gfx.line(x - 1, y, nx - 1, ny, 3); Gfx.line(x, y, nx, ny, 0); Gfx.line(x + 1, y, nx + 1, ny, 3); x = nx; y = ny; }
+      }
+      return;
+    }
     if (kind === 'fog') { for (let i = 0; i < 7; i++) { const y = i * 23 - 6 + Math.round(Math.sin((a + i * 40) / 60) * 4), off = ((a * (0.25 + (i & 1) * 0.2) + i * 37) % 16) | 0; for (let x = -16; x < 168; x += 16) { Gfx.rect(x + off, y, 9, 2, 0); Gfx.rect(x + off + 3, y + 2, 8, 1, 0); Gfx.rect(x + off + 11, y + 1, 3, 1, 1); } } return; }
     for (let i = 0; i < 12; i++) {
       const s = (i * 7919) % 101, sp = 0.35 + (i % 4) * 0.15;

@@ -12,7 +12,8 @@ module.exports = function (T) {
     'F': { o: 'fence_x' }, 'S': { o: 'sign_x' }, 'R': { o: 'rock_x' }, 'B': { o: 'bush_x' }, 'M': { o: 'mailbox_x' },
     'J': { o: 'junk' }, 'U': { o: 'bin' }, 'O': { o: 'bottles' }, 'h': { o: 'bench' }, 'L': { o: 'lamp' }, 'W': { o: 'well' }, 'X': { o: 'bonestatue' },
     'K': { o: 'cheese' }, 'c': { o: 'crate' }, 'm': { o: 'minecart' }, 'H': { o: 'hydrant' }, 'o': { o: 'flowerpot' }, 'A': { o: 'stall' }, 'Y': { o: 'recycle' },
-    'u': { g: 'moor' }, 'v': { g: 'swamp_a' }, 'I': { o: 'deadtree' }, 'l': { o: 'oldstone' }, 'i': { o: 'lantern_a' }, 'e': { o: 'reed' }, 'k': { o: 'pumpkin' }
+    'u': { g: 'moor' }, 'v': { g: 'swamp_a' }, 'I': { o: 'deadtree' }, 'l': { o: 'oldstone' }, 'i': { o: 'lantern_a' }, 'e': { o: 'reed' }, 'k': { o: 'pumpkin' },
+    'x': { g: 'flagstone' }, 'V': { o: 'ruin_col' }, 'y': { o: 'ruin_wall' }
   };
   const IN = {
     'x': { g: 'black' }, 'W': { g: 'wall_in' }, 'V': { g: 'wall_in_win' }, 'P': { g: 'wall_in_pic' }, 'o': {}, 'c': { g: 'carpet' },
@@ -1181,6 +1182,7 @@ module.exports = function (T) {
   cvV(g, 7, 1, 5, 'T'); cvV(g, 7, 8, 12, 'T'); cvV(g, 13, 4, 6, 'T'); cvV(g, 13, 9, 12, 'T'); cvV(g, 17, 1, 5, 'T'); cvV(g, 17, 8, 12, 'T'); cvV(g, 20, 1, 6, 'T'); cvV(g, 20, 9, 12, 'T');
   cvR(g, 4, 1, 6, 3, 'g'); cvR(g, 4, 9, 6, 11, 'g'); cvR(g, 14, 9, 16, 11, 'g'); cvR(g, 14, 2, 16, 4, 'g');
   cvS(g, [[5, 5, 'R'], [18, 5, 'f'], [9, 9, 'R'], [25, 9, 'R'], [10, 11, 'R'], [22, 11, 'f'], [27, 6, 'f'], [18, 10, 'f']]);
+  cvP(g, 26, 7, 'pppp');                                                          // Version 1.4: die Strasse führt am Ende weiter in den Sturmwald
   const sieg = mk('siegerstrasse', 'SIEGERSTRASSE', 'outdoor', 'route', rowsOf(g));
   link(moor, 'east', sieg, 6);
   rasthaus('rast3', sieg, 9, 1, 'Letzte Rast vor der Liga. Atme tief durch. Und pack genug Hypertränke ein.');
@@ -1246,6 +1248,47 @@ module.exports = function (T) {
     page([flag('liga_champion')], [say('Mama von {RIVAL}: Champion {PLAYER}. Klingt gut. Aber ruh dich nicht aus: Nächstes Jahr trete ich wieder an. Und ich habe Zeit zum Üben.')]),
     page([], [say('Mama von {RIVAL}: Sprich mit meinem Schatz. Der muss da jetzt durch.')])
   ], { visibleIf: [flag('liga_mama')] });
+  // ----- STURMWALD (Version 1.4): hinter der Siegerstrasse, Gewitter, Tempelruine mit dem legendären DONRATH -----
+  // Weg: West-Eingang (y = 11) -> Waldhüter -> zwei Trainer -> Treppe hinauf zur Tempelruine. Im vom Blitz gespaltenen Baum am
+  // Teich steckt eine MEISTERLEINE (Donrath folgt keiner anderen Leine; der Liga-Kiosk verkauft sie auch).
+  const wald = mk('sturmwald', 'STURMWALD', 'outdoor', 'route', [
+    'TTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTyyyVxxxVyyyTTT',
+    'TTTTTTTTTTyxxxxxxxxxyTTT',
+    'TT.gTTTTTTVxxxxxxxxxVTTT',
+    'T.ggg.TTTTxxxxxxxxxxxTTT',
+    'T.ggg.fTTTTVxxxxxxxVTTTT',
+    'T..,.ggTTTTTTxxdxxTTTTTT',
+    'TT..gggTTTTTTT.d.TTTTTTT',
+    'TTT..gg..TTT...d..TTTTTT',
+    'TTT.....dddddddd.gg.TTTT',
+    'TT....R.d...,...gggg.wwT',
+    'dddddddddff.TT..ggg.wwwT',
+    'TT.gg....TTTTT.....wwwIT',
+    'TT.ggg..TTTTT...gg..ww.T',
+    'TTT.gg...TTT...ggggg...T',
+    'TTTT......,...gggg.R..TT',
+    'TTTTTgg....V.....f..TTTT',
+    'TTTTTggg..TTT.....TTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTT'
+  ], null, { ambient: 'storm' });
+  link(sieg, 'east', wald, -4);
+  enc(wald, 1, 'Sturmwiese', 12, [['gewittor', 35, 37, 20], ['voltigo', 35, 37, 16], ['federix', 35, 37, 16], ['lampyr', 35, 37, 12], ['discora', 35, 37, 12], ['fungor', 35, 37, 10], ['zeppox', 36, 38, 8], ['magnatron', 36, 38, 6]]);
+  enc(wald, 8, 'Angeln', 70, [['flaschi', 34, 36, 60], ['scherox', 35, 37, 40]], 'fish');
+  sign(wald, 's1', 4, 10, 'STURMWALD\nWesten: Siegerstrasse\nOben im Wald: der alte Sturmtempel');
+  talk(wald, 'hueter', 'Waldhüter', 'oldman', 2, 10, 'down', 'Waldhüter: Hörst du den Donner? Dann ist DONRATH wach, die Krone des Sturms. Es wacht oben im alten Tempel.\n\nKeine gewöhnliche Leine hält es, nur eine MEISTERLEINE. Den Liga-Kiosk kennst du ja.\n\nUnd am Teich steht ein Baum, den der Blitz gespalten hat. Seither glänzt etwas in seinem Spalt ...');
+  trainer(wald, 'wald1', 'Sina', 'woman', 12, 8, 'down', { sight: 1 }); trainer(wald, 'wald2', 'Ole', 'punk', 16, 7, 'left', { sight: 1 });
+  pouch(wald, 'item1', 1, 4, 'hypertrank', 2); pouch(wald, 'item2', 21, 15, 'topbeleber', 1);
+  ev(wald, 'blitzbaum', 'Gespaltener Baum', 22, 12, [page([], [say('Der Baum ist vom Blitz gespalten. Im verkohlten Spalt glänzt etwas ...'), { k: 'giveItem', item: 'meisterleine', n: 1 }])], { once: true });
+  ev(wald, 'donrath', 'Donrath', 15, 2, [page([], [
+    say('Ein Donnerschlag lässt den Boden beben. Auf dem alten Tempel steht ein weisser Hirsch mit gewaltigen Schwingen.'),
+    { k: 'sfx', sfx: 'spark' }, { k: 'showMonster', species: 'donrath' },
+    say('Zwischen seinen goldenen Geweihspitzen knistert eine Krone aus Blitzen. DONRATH senkt den Kopf und sieht dich an.'),
+    say('DONRATH: KRRROOOOOM!'), { k: 'hideMonster' },
+    { k: 'wildBattle', species: 'donrath', level: 45 }
+  ])], { sprite: 'mon_donrath_icon', solid: true, visibleIf: [{ k: 'caught', species: 'donrath', not: true }] });
+  ev(wald, 'tafel', 'Steintafel', 13, 4, [page([], [say('In den Stein gemeisselt: "Hier wohnt der Sturm. Wer ihn an die Leine nehmen will, braucht die beste Leine – und ein starkes Herz."')])]);
+  set(wald, 'objects', 13, 4, 'tablet');
   if (errs.length) throw new Error('Kartenfehler:\n  ' + errs.join('\n  '));
   return { maps, prefabs };
 };

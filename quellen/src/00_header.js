@@ -2,7 +2,7 @@
    ANIMORA – MORGENROT   (Retro-RPG mit Spieleeditor; Engine und frühere Versionen hiessen "Leinenmeister")
    Die Monster heissen im Spiel ANIMORA (Mehrzahl ANIMORAS). Im Code und in den Daten bleibt es bei "Mon"/"monsters";
    die Spieltexte in den Quelldaten werden beim Bauen umbenannt (data/animora.js).
-   Engine-Version: 1.3.2   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
+   Engine-Version: 1.4.0   |   Datenformat (Projekt): 1   |   Spielstandformat: 1
    ============================================================================
 
    Es gibt ZWEI Dateien mit demselben Aufbau aus zwei Script-Elementen:
@@ -350,5 +350,11 @@
           hintereinander liefen und der zweite die Tastendrücke des ersten löschte, bevor ein Menü sie sah. Jetzt läuft
           jeder Zusatz-Tick als eigene Aufgabe; die Tastenwiederholung bleibt in echter Zeit gleich. tests/t31 bedient die
           Cheat-Datei in Echtzeit mit echten Tasten und mit den Touch-Tasten (Handy-Grösse) bei jedem Tempo.
+   1.4.0  DONRATH – Krone des Sturms: zweites legendäres Animora (Nr. 88, Elektro/Flug, nur mit der MEISTERLEINE fangbar),
+          geflügelter Hirsch mit goldenem Geweih und Blitzkrone (Grafiken in art/art_donrath.js). Signatur-Attacke KRONENBLITZ
+          mit eigener Animation "crown". Neue Karte STURMWALD östlich am Ende der Siegerstrasse (nur mit sechs Medaillen
+          erreichbar): Gewitter (Map.ambient "storm": Regen, alle ~9 s ein Blitz, das Bild hellt sich zeilenweise auf),
+          Tempelruine mit neuen Kacheln (Steinplatten, Säulenstumpf, Ruinenmauer), Waldhüter mit Hinweisen, zwei Trainer,
+          eine versteckte Meisterleine im vom Blitz gespaltenen Baum. Donrath (Lv 45) wartet im Tempel, bis es gefangen ist.
    ============================================================================ */
 'use strict';

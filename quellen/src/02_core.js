@@ -1,6 +1,6 @@
 
 // ===== [01] KERN: Konstanten & Hilfsfunktionen ===============================
-const LM_VERSION = '1.3.2';
+const LM_VERSION = '1.4.0';
 const DATA_VERSION = 1;      // Version des Projekt-Datenformats (DB.version)
 const SAVE_VERSION = 1;      // Version des Spielstandformats (G.version)
 const SCREEN_W = 160, SCREEN_H = 144, TILE = 16;
@@ -32,7 +32,7 @@ const MON_FX = { '': 'nach Typ', none: 'keine', flies: 'Fliegen', ember: 'Funken
 // Leerlauf-Bewegung eines Monsters im Kampf (Monster.idle bzw. Typ.idle).
 const MON_IDLE = { '': 'nach Typ', breathe: 'Atmen', hover: 'Schweben', hop: 'Hüpfen', wobble: 'Wackeln', none: 'keine' };
 // Schwebende Teilchen auf einer Karte (Map.ambient).
-const MAP_AMBIENT = { '': 'keine', fog: 'Nebel', snow: 'Schnee', leaves: 'Blätter', dust: 'Staub', glitter: 'Glitzer', paper: 'Papier', flies: 'Fliegen' };
+const MAP_AMBIENT = { '': 'keine', fog: 'Nebel', snow: 'Schnee', leaves: 'Blätter', dust: 'Staub', glitter: 'Glitzer', paper: 'Papier', flies: 'Fliegen', storm: 'Gewitter' };
 // Standard-Schwierigkeitsstufen (DB.meta.difficulties): enemy = Faktor für Trainer-Level, exp/catch/money = Faktoren,
 // loss = Geldverlust bei Niederlage (0..1), ai = dumb | normal | sharp.
 const DEFAULT_DIFFICULTIES = [

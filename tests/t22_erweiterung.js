@@ -125,7 +125,7 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   }));
   ok(data.types.length === 20 && ['Plastik', 'Käse', 'Büro', 'Glitzer', 'Stahl'].every(t => data.types.includes(t)), '20 Typen, darunter Plastik, Käse, Büro, Glitzer und Stahl');
   ok(data.f.join(',') === '2,1,0,2,2,2,2,2,4', 'Typentabelle der neuen Typen: ' + data.f.join(','));
-  ok(data.mons === 87 && data.spr && data.moves >= 144, '87 Animoras mit vollständigen Grafiken, ' + data.moves + ' Attacken');
+  ok(data.mons === 88 && data.spr && data.moves >= 144, '88 Animoras mit vollständigen Grafiken, ' + data.moves + ' Attacken');
   ok(data.evo.join(',') === 'federix,panzerit,voltigo,brockolit,folion,fonduro,paragraf,discora', 'Neue Entwicklungen: ' + data.evo.join(', '));
   ok(data.gyms.length === 6 && /^Falk:normal/.test(data.gyms[0]) && !/boden|gestein/.test(data.gyms[0]), 'Sechs Arenen; die erste ist nicht mehr Gestein/Boden: ' + data.gyms.join(' | '));
   ok(data.idle.join(',') === 'hover,none,breathe' && data.fx.join(',') === 'ember,smell,', 'Leerlauf-Bewegungen und Dauer-Effekte je Art/Typ: ' + data.idle.join(',') + ' / ' + data.fx.join(','));
