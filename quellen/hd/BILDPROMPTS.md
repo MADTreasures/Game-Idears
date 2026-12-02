@@ -2318,3 +2318,213 @@ Edit of the front view image of this creature (use the finished front view as th
 ```
 Edit of the front view image of this creature (use the finished front view as the reference image): change ONLY the facial expression: it has just been hit, eyes squeezed shut in pain (like > <), mouth open in a grimace, a small sweat drop next to its head. Everything else stays exactly the same: same pose, same position and size in the frame, same colors, same details, same plain white background. The creature: A legendary winged stag, the crown of the storm. White fur, large indigo wings with white feather tips and golden lines, golden antler tips, between the antlers a crown of crackling lightning, a golden lightning mark on its flank, majestic proud pose. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Three-quarter view facing left, full body. Composition: the complete creature, including ears, horns, tail, wings, flames and any small effects, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the creature fills about 80 percent of the image. No leash, no dog collar, no harness, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border (a hole, pit or puddle that belongs to the creature is part of it). Plain white background. Square image (1:1).
 ```
+
+# Trainer
+
+Bilder der Trainer im Kampf (gleicher Stil wie die Animoras). Dateinamen: `trainer-<name>.png`, beim Spieler `trainer-hero-vorne.png` usw.
+
+## Spielfigur (`tr_hero`) – Du selbst – Spielerkarte und Namenseingabe
+
+**Vorne:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. The player character, a cheerful young trainer of about 12 years: dark navy hair with a white headband knotted at the back of the head, rosy cheeks, a bright red jacket with thin blue stripes over the shoulders, dark blue shorts, red and white sneakers. Standing with hands on hips, confident and ready for adventure. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+**Blinzeln (freiwillig):**
+
+```
+Edit of the front view image of this character (use the finished front view as the reference image): change ONLY the eyes: they are gently closed, as in the middle of a blink. Everything else stays exactly the same: same position and size in the frame, same colors, same clothes, same plain white background. The character: The player character, a cheerful young trainer of about 12 years: dark navy hair with a white headband knotted at the back of the head, rosy cheeks, a bright red jacket with thin blue stripes over the shoulders, dark blue shorts, red and white sneakers. Standing with hands on hips, confident and ready for adventure. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+**Von hinten:**
+
+```
+Back view of an original character for a cute monster-collecting RPG, as seen at the start of a battle from right behind and slightly above. This is how the character looks from the front: The player character, a cheerful young trainer of about 12 years: dark navy hair with a white headband knotted at the back of the head, rosy cheeks, a bright red jacket with thin blue stripes over the shoulders, dark blue shorts, red and white sneakers. Standing with hands on hips, confident and ready for adventure. Now show this character from behind, only the upper body from the waist up: the back of the head and hair, the back of the clothes, both arms relaxed; the face is not visible. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: only the upper body from the waist up, seen from behind; head, hair and both arms (also when raised) are fully inside the image with a clear empty white margin of at least 10 percent at the top and on both sides; only the waist reaches the bottom edge. No leash, no rope, no animals or creatures, no other characters, no text, no border. Plain white background. Square image (1:1).
+```
+
+**Wurf ausholen:**
+
+```
+Edit of the back view image of this character (use the finished back view as the reference image): change ONLY the right arm: it is raised high behind the head, winding up for a throw; the hand is empty. Everything else stays exactly the same: same position and size in the frame, same colors, same clothes, same plain white background. The character: The player character, a cheerful young trainer of about 12 years: dark navy hair with a white headband knotted at the back of the head, rosy cheeks, a bright red jacket with thin blue stripes over the shoulders, dark blue shorts, red and white sneakers. Standing with hands on hips, confident and ready for adventure. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: only the upper body from the waist up, seen from behind; head, hair and both arms (also when raised) are fully inside the image with a clear empty white margin of at least 10 percent at the top and on both sides; only the waist reaches the bottom edge. No leash, no rope, no animals or creatures, no other characters, no text, no border. Plain white background. Square image (1:1).
+```
+
+**Wurf werfen:**
+
+```
+Edit of the back view image of this character (use the finished back view as the reference image): change ONLY the right arm: it is stretched far forward and upward right after a throw, the hand open and empty. Everything else stays exactly the same: same position and size in the frame, same colors, same clothes, same plain white background. The character: The player character, a cheerful young trainer of about 12 years: dark navy hair with a white headband knotted at the back of the head, rosy cheeks, a bright red jacket with thin blue stripes over the shoulders, dark blue shorts, red and white sneakers. Standing with hands on hips, confident and ready for adventure. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: only the upper body from the waist up, seen from behind; head, hair and both arms (also when raised) are fully inside the image with a clear empty white margin of at least 10 percent at the top and on both sides; only the waist reaches the bottom edge. No leash, no rope, no animals or creatures, no other characters, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Rivale (`tr_rival`) – Dein Rivale (alle Kämpfe gegen ihn)
+
+**Vorne:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. The rival, a cocky young trainer of about 12 years: spiky bright blue hair, a smug grin, a dark brown jacket over a black shirt, blue jeans, dark sneakers. Standing with arms crossed, confident and a bit arrogant. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+**Weint (freiwillig):**
+
+```
+Edit of the front view image of this character (use the finished front view as the reference image): change ONLY the expression and arms: after losing a battle, the rival is crying, eyes squeezed shut with big tears streaming down, mouth wide open in a wail, arms hanging down with clenched fists. Everything else stays exactly the same: same position and size in the frame, same colors, same clothes, same plain white background. The character: The rival, a cocky young trainer of about 12 years: spiky bright blue hair, a smug grin, a dark brown jacket over a black shirt, blue jeans, dark sneakers. Standing with arms crossed, confident and a bit arrogant. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Professor Leinweber (`tr_prof`) – Begrüsst dich am Spielanfang
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. The friendly old professor who studies the creatures: white curly hair, round glasses, a kind smile, a long white lab coat over a beige shirt and a dark tie, brown trousers, brown shoes. Standing upright, one hand in a coat pocket, welcoming. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Mama des Rivalen (`tr_mama`) – Mama von deinem Rivalen (Kampf nach der Liga)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A strong, warm-hearted mother: big curly pink hair pinned up in a bun, rosy cheeks, a dark magenta dress, a pink apron with a heart on it, standing with fists on her hips and a proud determined smile, a small sparkle next to her. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiter Falk (`tr_falk`) – Arena von Bellstadt (Vogel- und Flug-Animoras)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A sporty bird gym leader: messy blue hair with aviator goggles pushed up on the forehead, a light blue shirt with a feather pattern collar, light blue trousers, a thick falconry glove on his raised left hand, pointing forward with the right hand, energetic. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiterin Polly (`tr_polly`) – Arena von Tupperwil (Plastik-Animoras, Recycling)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A cheerful recycling gym leader: green hair tied in a high side ponytail, a green dress with a row of buttons, green boots, raising a large green ring made of recycled plastic in her right hand, winking. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiterin Wanda und andere (`tr_leader`) – Wanda (Arena Grubenau), Meisterin Kira, die drei Wächter, Veteranin Olga
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A tough, experienced adventurer woman: short dark hair under a dark green bandana with small white dots, a teal tank top, dark cargo trousers with a wide belt, sturdy boots, fingerless gloves, standing with fists on her hips, confident and fearless. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiter Urs (`tr_urs`) – Arena von Käsingen (Käse-Animoras)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A Swiss alpine master cheesemaker and gym leader: brown felt hat, a big full dark brown beard, a brown leather vest with embroidered edelweiss flowers over a white shirt, brown trousers, a small cowbell on his belt, proudly holding a big round wheel of cheese with holes. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiter Dr. Stempel (`tr_stempel`) – Arena von Amtshausen (Büro-Animoras)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A strict elderly bureaucrat and gym leader: neatly combed grey hair, rectangular glasses, a stern face, a dark grey suit with a white shirt and a dark tie, holding a big rubber stamp raised in his right hand and a magnifying glass in his left hand. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arenaleiterin Selma (`tr_selma`) – Arena von Nebelmoor (Geister- und Psycho-Animoras)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A mysterious ghost gym leader: very long wavy black hair, pale skin, half-closed calm eyes, a dark purple gothic dress with lace and ruffles, holding a small lantern with a soft purple glow. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Meister Figaro (`tr_figaro`) – Ligameister (scharfe Klingen)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A flamboyant master hairdresser, member of the elite four: slicked-back black hair with a purple streak, a thin curled mustache, a black vest over a white shirt with a bow tie, purple and white striped trousers, raising a pair of shiny scissors in his right hand with a theatrical pose. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Meisterin Frieda (`tr_frieda`) – Ligameisterin (Eis und Wasser)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A confident ship captain, member of the elite four: long light blue hair, a white captain's hat with an anchor badge, a white sailor uniform with light blue collar and details, white trousers, a cool determined smile, one hand saluting. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Meister Volt (`tr_volt`) – Ligameister (Stahl und Strom)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A wild electrician, member of the elite four: spiky dark hair, yellow goggles, a dark tank top with a yellow lightning bolt, dark work trousers with yellow patches and a tool belt, a big yellow wrench resting on his shoulder, grinning. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Meisterin Lin (`tr_lin`) – Ligameisterin (Drachen und Geister)
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A calm and powerful mystic, the strongest of the elite four: very long straight purple hair, serious half-closed eyes, a dark hooded cloak with a high collar shaped like dragon wings, holding a glowing white orb in both hands in front of her. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Jungspund, Knirps, Fans (`tr_boy`) – Jungspund Timo, Knirpse, Vogel-, Geister-, Käfer- und Hundefans
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A lively young boy of about 10 years: green baseball cap, a green and white striped t-shirt, navy blue shorts, green sneakers, a big grin, both hands balled into excited fists. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Göre, Schülerin und andere (`tr_girl`) – Gören, Schülerinnen, Vogel-, Hunde- und Ballonfans, Näherin, Coiffeuse
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A cheerful young girl of about 10 years: brown hair in two pigtails with pink hair ties, rosy cheeks, a white and pink top, a brown skirt with pink polka dots, pink shoes, hands clasped behind her back, playful. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Gräber und Mineure (`tr_digger`) – Gräber Karl, Gräberin Mona, Mineur Franz
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A sturdy miner: yellow hard hat, a bushy moustache, a yellow-orange work shirt, olive green overalls, heavy boots, holding a long shovel upright next to him. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Arbeiter, Angler, Wanderer (`tr_worker`) – Angler, Wanderer, Recycler, Arbeiter, Matrosen und weitere
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A friendly outdoor worker: an orange hard hat with a white stripe, a blue sweater, bright orange work trousers with reflective stripes, sturdy boots, arms crossed, cheerful. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Beamte (`tr_office`) – Beamter Kunz, Beamtin Gerda, Beamter Egli, Beamtin Ida
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A tired office clerk: short dark hair, a slightly bored look, a white short-sleeved shirt with a dark tie and a name badge, dark trousers, holding a black briefcase. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Sennen und Bäuerinnen (`tr_senn`) – Senn Alois, Sennerin Heidi, Käser, Bäuerin, Gärtnerin
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A cheerful alpine dairy farmer in traditional Swiss costume: a red headscarf with white dots, a white blouse with red trim, a red neckerchief, a white apron over a white skirt, red and white knee socks, hands on hips. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Teenies und Punks (`tr_teen`) – Teenies, Punks
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A cool teenager: messy blue hair, big orange headphones, blowing an orange bubble-gum bubble, an orange hoodie, blue jeans, sneakers, holding a skateboard under one arm. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```
+
+## Medien und Wahrsagerinnen (`tr_medium`) – Medium Luna, Medium Cleo, Medium Vera, Ass Greta
+
+**Bild:**
+
+```
+Original character design for a cute monster-collecting RPG: a human trainer. A fortune teller: dark hair under a dark purple headscarf with small stars, a long purple robe with star patterns, mysterious smile, holding a glowing crystal ball in front of her. Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left. Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).
+```

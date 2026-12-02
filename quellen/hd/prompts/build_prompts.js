@@ -42,11 +42,31 @@ const EXTRA = {
   ]
 };
 for (const d of data) { if (BACKS[d.id]) d.bk = BACKS[d.id]; if (EXTRA[d.id]) d.extra = EXTRA[d.id]; }
-module.exports = { data, STYLES, front, back, blink, ouch, FRAME };
+// ---------- Trainer ----------
+// Platzhalter %TSTYLE% = gewählter Stil, auf Figuren statt Wesen angepasst (setzt die Seite ein)
+const FRAME_T = 'Composition: the complete figure from head to toe, including hair, hat, hands and anything it holds, is fully inside the image with a clear empty white margin of at least 10 percent on every side; nothing touches the image border and nothing is cut off. Centered, the figure fills about 85 percent of the image height. No leash, no rope, no animals or creatures, no extra characters or objects that are not described above, no landscape, no floor, no cast shadow, no text, no border. Plain white background. Square image (1:1).';
+const FRAME_TB = 'Composition: only the upper body from the waist up, seen from behind; head, hair and both arms (also when raised) are fully inside the image with a clear empty white margin of at least 10 percent at the top and on both sides; only the waist reaches the bottom edge. No leash, no rope, no animals or creatures, no other characters, no text, no border. Plain white background. Square image (1:1).';
+const tFront = s => 'Original character design for a cute monster-collecting RPG: a human trainer. ' + s + ' Friendly, expressive proportions with a slightly large head; full body, standing, front view turned slightly to the left. %TSTYLE% ' + FRAME_T;
+const tBack = s => 'Back view of an original character for a cute monster-collecting RPG, as seen at the start of a battle from right behind and slightly above. This is how the character looks from the front: ' + s + ' Now show this character from behind, only the upper body from the waist up: the back of the head and hair, the back of the clothes, both arms relaxed; the face is not visible. %TSTYLE% ' + FRAME_TB;
+const tEdit = (view, what, s) => 'Edit of the ' + view + ' image of this character (use the finished ' + view + ' as the reference image): change ONLY ' + what + ' Everything else stays exactly the same: same position and size in the frame, same colors, same clothes, same plain white background. The character: ' + s + ' %TSTYLE% ' + (view === 'back view' ? FRAME_TB : FRAME_T);
+const TS = require('./trainer_subjects.js'), DBX = require(path.join(HD, '..', 'data', 'make_data.js'))(), { encodePNG } = require(path.join(HD, 'hdpaint.js'));
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const trIcon = key => {      // bisheriges Trainerbild in seinen Farben als PNG
+  const sp = DBX.sprites['tr_' + key]; if (!sp) return '';
+  const pal = (DBX.spal['tr_' + key] || '#ffffff #a8a8a8 #555555 #000000').split(' ').map(hex), buf = new Uint8ClampedArray(sp.w * sp.h * 4);
+  sp.px.forEach((row, y) => [...row].forEach((c, x) => { if (c < '0' || c > '3') return; const o = (y * sp.w + x) * 4, p = pal[+c]; buf[o] = p[0]; buf[o + 1] = p[1]; buf[o + 2] = p[2]; buf[o + 3] = 255; }));
+  return 'data:image/png;base64,' + Buffer.from(encodePNG(sp.w, sp.h, buf)).toString('base64');
+};
+const trainers = TS.map(t => {
+  const slots = [{ k: 'main', label: t.extra ? 'Vorne' : 'Bild', file: t.extra ? 'vorne' : '', tpl: tFront(t.s) }];
+  for (const x of t.extra || []) slots.push({ k: x.k, label: x.label, file: x.file, opt: !!x.opt, tpl: x.back ? tBack(t.s) : tEdit(x.edit === 'back' ? 'back view' : 'front view', x.what, t.s) });
+  return { id: 'tr_' + t.key, key: t.key, trainer: true, name: t.name, role: t.role, icon: trIcon(t.key), slots };
+});
+module.exports = { data, trainers, STYLES, front, back, blink, ouch, FRAME };
 if (require.main === module) {
   const tpl = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
   const fnSrc = 'const STYLES = ' + JSON.stringify(STYLES) + ';\nconst FRAME = ' + JSON.stringify(FRAME) + ';\nconst front = ' + front.toString() + ';\nconst back = ' + back.toString() + ';\nconst edit = ' + edit.toString() + ';\nconst blink = ' + blink.toString() + ';\nconst ouch = ' + ouch.toString() + ';\nconst PROMPTS = { front, back, blink, ouch };';
-  const page = tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\n' + fnSrc);
+  const page = tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\nconst TR = ' + JSON.stringify(trainers) + ';\n' + fnSrc);
   fs.writeFileSync(path.join(__dirname, 'animora-bildprompts.html'), page);      // fürs Artifact (Gerüst kommt beim Veröffentlichen dazu)
   // Eigenständige Datei zum Herunterladen: vollständiges HTML-Dokument
   fs.writeFileSync(path.join(__dirname, 'Animora-Bildprompts.html'), '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n</head>\n<body>\n' + page + '\n</body>\n</html>\n');
@@ -55,7 +75,10 @@ if (require.main === module) {
     'Je Animora vier Prompts (englisch): **Vorderansicht** (schaut nach links, Dreiviertelansicht), **Rückansicht** (das eigene Animora im Kampf) sowie freiwillig **Blinzeln** und **Getroffen** (als Bearbeitung der fertigen Vorderansicht).',
     'Stil hier: Pixel-Art. Für gezeichneten Stil den Satz "Style: …" ersetzen durch:', '', '> ' + STYLES.illu, '',
     'Technik: quadratisch, weisser Hintergrund, ganze Figur, nichts abgeschnitten, kein Text. Dateien benennen als `001-glutwelp-vorne.png`, `-hinten`, `-blinzeln`, `-getroffen`.', ''];
+  const tst = STYLES.pixel.replace('creature illustration', 'character illustration');
   for (const d of data) md.push('## Nr. ' + String(d.no).padStart(3, '0') + ' ' + d.name + ' (' + d.kind + ', ' + d.types.join('/') + ')' + (d.evo ? ' – ' + d.evo : ''), '', '**Vorne:**', '', '```', front(d.s, STYLES.pixel), '```', '', '**Hinten:**', '', '```', back(d.s, STYLES.pixel, d.bk), '```', '', '**Blinzeln (freiwillig):**', '', '```', blink(d.s, STYLES.pixel), '```', '', '**Getroffen (freiwillig):**', '', '```', ouch(d.s, STYLES.pixel), '```', '', ...(d.extra || []).flatMap(x => ['**' + x.label + ' (wird im Spiel gebraucht):**', '', '```', x.tpl.replace('%STYLE%', STYLES.pixel), '```', '']));
+  md.push('# Trainer', '', 'Bilder der Trainer im Kampf (gleicher Stil wie die Animoras). Dateinamen: `trainer-<name>.png`, beim Spieler `trainer-hero-vorne.png` usw.', '');
+  for (const t of trainers) { md.push('## ' + t.name + ' (`tr_' + t.key + '`) – ' + t.role, ''); for (const x of t.slots) md.push('**' + x.label + (x.opt ? ' (freiwillig)' : '') + ':**', '', '```', x.tpl.replace('%TSTYLE%', tst), '```', ''); }
   fs.writeFileSync(path.join(__dirname, 'BILDPROMPTS.md'), md.join('\n'));
   console.log('ok', data.length, Math.round(fs.statSync(path.join(__dirname, 'animora-bildprompts.html')).size / 1024) + ' KB');
 }
