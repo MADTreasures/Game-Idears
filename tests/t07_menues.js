@@ -32,9 +32,12 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   await press(page, 'b', 6);
   // Optionen
   await menuTo('OPTIONEN'); await snap(page, 'optionen');
+  ok(await ev(() => Opt.hd === true && !UI.layers.filter(l => l.o && l.o.items).pop().o.items.some(s => /^FARBE/.test(s)) && Gfx.css[0] === Gfx.UI_COLORS[0]), 'Standard: BILDER FARBIG (Game-Boy-Color-Farben), ohne Wahl der grünen Palette');
+  await menuTo('BILDER'); ok(await ev(() => Opt.hd === false && Gfx.css[0] === Gfx.PALETTES.gruen.c[0]), 'BILDER KLASSIK: wieder die grünen Game-Boy-Farben');
   await menuTo('FARBE'); ok(await ev(() => Opt.pal === 'dmg' && Gfx.css[0] === '#9bbc0f'), 'Farbpalette umgeschaltet'); await snap(page, 'palette_dmg');
   await menuTo('FARBE'); await menuTo('FARBE'); await menuTo('FARBE');
   ok(await ev(() => Opt.pal === 'gruen'), 'Palette wieder Klassik');
+  await menuTo('BILDER'); ok(await ev(() => Opt.hd === true && Gfx.css[0] === Gfx.UI_COLORS[0]), 'Zurück auf BILDER FARBIG');
   await menuTo('TON'); ok(await ev(() => Opt.sound === false), 'Ton aus'); await menuTo('TON');
   await press(page, 'b', 6); await press(page, 'b', 6); await ff(page, 4);
   ok(await ev(() => World.lock === 0), 'Menü geschlossen');

@@ -370,5 +370,11 @@
               Gfx.read() liefert das Bild in 160x144 (für Tests).
             - Die 1x-Bilder bleiben im Editor bearbeitbar und gelten für Animoras ohne HD-Zeichnung sowie für
               OPTIONEN -> BILDER KLASSIK (dann k = 1).
+          GANZES SPIEL FARBIG (Game-Boy-Color-Stil): Jede Grafik (Kacheln, Figuren, Trainerbilder, Gegenstände, Medaillen,
+          Logo …) hat eine eigene Palette aus vier Farben (DB.spal[spriteKey] = '#c0 #c1 #c2 #c3', erzeugt aus den Regeln in
+          data/farbwelt.js); Gfx.palOf(key) wählt sie, Gfx.render färbt damit. Die Oberfläche nutzt Gfx.UI_COLORS (weisse
+          Kästen, blauer Rahmen, dunkle Schrift), der LP-Balken wird grün/gelb/rot. Animora-Symbole auf der Karte (z.B.
+          Ramboss) erscheinen als HD-Bild. BILDER KLASSIK schaltet alles zurück auf die gewählte grüne Game-Boy-Palette
+          (OPTIONEN -> FARBE gibt es nur dort).
    ============================================================================ */
 'use strict';

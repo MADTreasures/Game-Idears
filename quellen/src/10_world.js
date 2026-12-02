@@ -406,7 +406,7 @@ const World = {
     for (const e of list) {
       const ex = e.x * 16 + (e.moving ? e.dx * e.mt : 0), ey = py(e), sx = ex - camX, sy = ey - camY;
       if (sx < -16 || sy < -20 || sx > 160 || sy > 150) continue;
-      if (e.kind === 'event') { if (e.def.sprite) Gfx.spr(e.def.sprite, sx - (e.slide ? e.slide.dx * (16 - e.slide.t) : 0), sy - (e.slide ? e.slide.dy * (16 - e.slide.t) : 0)); continue; }
+      if (e.kind === 'event') { if (e.def.sprite) { const ex = sx - (e.slide ? e.slide.dx * (16 - e.slide.t) : 0), ey = sy - (e.slide ? e.slide.dy * (16 - e.slide.t) : 0), hd = Opt.hd !== false && Gfx.hd[e.def.sprite]; if (hd) Gfx.drawC(hd, ex, ey); else Gfx.spr(e.def.sprite, ex, ey); } continue; }      // Animora-Symbole auf der Karte (z.B. Ramboss) farbig
       const walking = e.moving && ((e.mt % 16) >= 4 && (e.mt % 16) < 12);
       const hop = e.hop ? -Math.round(Math.sin(Math.PI * e.mt / e.len) * 7) : 0;
       World.drawChar(e.kind === 'player' ? (World.riding() && Data.charset(DB.meta.bikeCharset) ? DB.meta.bikeCharset : DB.meta.playerCharset) : e.def.charset, e.dir, walking, (e.step & 1) === 1, sx, sy + hop, e.kind === 'player' ? 0 : e.x * 7 + e.y * 13 + 1);

@@ -231,16 +231,17 @@ const Menus = {
     for (;;) {
       const inGame = World.active && !Battle.active;
       const ds = DB.meta.difficulties || [];
-      const items = ['TEXT   ' + ['LANGSAM', 'MITTEL', 'SCHNELL'][Opt.text], 'TON    ' + (Opt.sound ? 'AN' : 'AUS'), 'MUSIK  ' + (Opt.music ? 'AN' : 'AUS'), 'FARBE  ' + Gfx.PALETTES[Opt.pal].name, 'TOUCH  ' + tl[Opt.touch], 'BILDER ' + (Opt.hd !== false ? 'FARBIG' : 'KLASSIK')].concat(inGame && ds.length > 1 ? ['STUFE  ' + ((G.diff | 0) + 1) + '/' + ds.length] : [], inGame ? ['ZUM TITELBILD'] : [], ['ZURÜCK']);
+      // Einstellungen als [Text, Aktion]; FARBE (Game-Boy-Paletten) gibt es nur bei BILDER KLASSIK
+      const rows = [['TEXT   ' + ['LANGSAM', 'MITTEL', 'SCHNELL'][Opt.text], () => { Opt.text = (Opt.text + 1) % 3; }], ['TON    ' + (Opt.sound ? 'AN' : 'AUS'), () => { Opt.sound = !Opt.sound; }],
+        ['MUSIK  ' + (Opt.music ? 'AN' : 'AUS'), () => { Opt.music = !Opt.music; Sound.applyOptions(); }],
+        ['BILDER ' + (Opt.hd !== false ? 'FARBIG' : 'KLASSIK'), () => { Opt.hd = Opt.hd === false; Gfx.setPalette(Opt.pal); World.dirtyTiles(); Shell.layout(); }]]      // farbig (Game Boy Color, Animoras in 4-facher Auflösung) oder klassisch grün
+        .concat(Opt.hd === false ? [['FARBE  ' + Gfx.PALETTES[Opt.pal].name, () => { Opt.pal = pals[(pals.indexOf(Opt.pal) + 1) % pals.length]; Gfx.setPalette(Opt.pal); World.dirtyTiles(); }]] : [], [['TOUCH  ' + tl[Opt.touch], () => { Opt.touch = touch[(touch.indexOf(Opt.touch) + 1) % 3]; Shell.applyTouch(); }]]);
+      const items = rows.map(r => r[0]).concat(inGame && ds.length > 1 ? ['STUFE  ' + ((G.diff | 0) + 1) + '/' + ds.length] : [], inGame ? ['ZUM TITELBILD'] : [], ['ZURÜCK']);
       const r = await UI.menu({ x: 0, y: 0, w: 160, items: items, sel: sel, title: 'OPTIONEN' }); if (r < 0 || items[r] === 'ZURÜCK') return;
       if (items[r].indexOf('STUFE') === 0) { const i = await UI.choice('Schwierigkeit: ' + Game.diff().name + '. Neue Stufe wählen?', ds.map(d => d.name), true, G.diff); if (i >= 0) { G.diff = i; await UI.say(ds[i].name + ': ' + (ds[i].desc || '')); } sel = r; continue; }
       if (items[r] === 'ZUM TITELBILD') { if (await UI.ask('Ohne Speichern zum Titelbild?', true)) { Engine.toTitle(); await new Promise(() => { }); } sel = r; continue; }
       sel = r;
-      if (r === 0) Opt.text = (Opt.text + 1) % 3; else if (r === 1) Opt.sound = !Opt.sound;
-      else if (r === 2) { Opt.music = !Opt.music; Sound.applyOptions(); }
-      else if (r === 3) { Opt.pal = pals[(pals.indexOf(Opt.pal) + 1) % pals.length]; Gfx.setPalette(Opt.pal); }
-      else if (r === 4) { Opt.touch = touch[(touch.indexOf(Opt.touch) + 1) % 3]; Shell.applyTouch(); }
-      else if (r === 5) { Opt.hd = Opt.hd === false; Gfx.invalidate(); Shell.layout(); }      // Animoras farbig in 4-facher Auflösung oder klassisch grün
+      if (rows[r]) rows[r][1]();
       saveOpt();
     }
   },

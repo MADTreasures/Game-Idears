@@ -148,8 +148,10 @@ module.exports = function makeData() {
   const meta = Object.assign({}, C.meta, { savedAt: Date.now() });
   // HD-Bilder (Version 1.5): neu gezeichnete Animoras aus hd/mon/<id>.js
   const HD = require('../hd/build_hd.js')(C.monsters); console.log('HD-Bilder: ' + HD.done.length + ' von ' + C.monsters.length + ' Animoras');
+  // Farben der Spielwelt (BILDER FARBIG): Palette je Grafik
+  const FW = require('./farbwelt.js')({ tiles, sprites, charsets }); if (FW.missTiles.length) { console.error('Kacheln ohne Farbregel: ' + FW.missTiles.join(', ')); process.exitCode = 1; }
   return {
     format: 'leinenmeister-project', version: 1, meta, types: C.types, typeChart: C.typeChart, sprites, font: { glyphs }, tiles, prefabs, charsets,
-    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx, hd: HD.hd
+    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx, hd: HD.hd, spal: FW.spal
   };
 };

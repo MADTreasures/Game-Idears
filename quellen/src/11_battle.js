@@ -596,7 +596,8 @@ const Battle = {
     Gfx.text('LP', x, y - 2, 3); const bx = x + 18;
     Gfx.rect(bx - 1, y, 50, 5, 3); Gfx.rect(bx - 2, y + 1, 52, 3, 3); Gfx.rect(bx, y + 1, 48, 3, 0);
     const w = hp <= 0 ? 0 : Math.max(1, Math.round(48 * hp / Math.max(1, max)));
-    Gfx.rect(bx, y + 1, w, 3, hp * 5 <= max ? 3 : 2);
+    if (Opt.hd !== false) { Gfx.ctx.fillStyle = hp * 2 > max ? '#48c050' : hp * 5 > max ? '#f0c030' : '#e04040'; Gfx.ctx.fillRect(bx, y + 1, w, 3); }      // farbig: grün / gelb / rot
+    else Gfx.rect(bx, y + 1, w, 3, hp * 5 <= max ? 3 : 2);
   },
   drawMon(side) {
     const v = Battle.v, m = Battle.mon(side), p = side === 'p', kind = p ? v.pKind : v.eKind;

@@ -16,7 +16,9 @@ const Gfx = {
     pocket: { name: 'GRAU', c: ['#f4f4f4', '#a8a8a8', '#585858', '#101010'] },
     sepia: { name: 'SEPIA', c: ['#f6e8c8', '#c8a878', '#806040', '#281808'] }
   },
-  pal: [], css: [], lut: {}, cache: {}, fontAtlas: null, fontMap: {},
+  // Oberfläche im Modus BILDER FARBIG (Game-Boy-Color-Stil): weisse Kästen, hellblauer und blauer Rahmen, dunkle Schrift
+  UI_COLORS: ['#f8f8f0', '#a8c0e0', '#5070b0', '#181828'],
+  pal: [], css: [], lut: {}, cache: {}, fontAtlas: null, fontMap: {}, spalRGB: {},
   fade: 0,        // Palettenblende: >0 = Richtung hell, <0 = Richtung dunkel (ganzzahlig, -3..3)
   invert: false,  // Bildschirm invertieren (Kampfeffekte)
   cv: null, ctx: null,
@@ -41,32 +43,38 @@ const Gfx = {
     return x.getImageData(0, 0, SCREEN_W, SCREEN_H);
   },
   setPalette(id) {
-    const p = Gfx.PALETTES[id] || Gfx.PALETTES.gruen;
+    const p = Opt.hd !== false ? { c: Gfx.UI_COLORS } : (Gfx.PALETTES[id] || Gfx.PALETTES.gruen);      // farbig: Oberflächenfarben; Grafiken eigene Paletten (DB.spal)
     Gfx.css = p.c.slice(); Gfx.pal = p.c.map(h => [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]);
     Gfx.lut = {}; Gfx.pal.forEach((c, i) => { Gfx.lut[(c[0] << 16) | (c[1] << 8) | c[2]] = i; });
     Gfx.invalidate();
   },
   // Sprite-Cache leeren (nach Palettenwechsel oder wenn der Editor Grafiken geändert hat).
-  invalidate() { Gfx.cache = {}; Gfx.fontAtlas = null; },
+  invalidate() { Gfx.cache = {}; Gfx.fontAtlas = null; Gfx.spalRGB = {}; },
+  // Palette einer Grafik: im Modus FARBIG aus DB.spal (Game-Boy-Color-Stil), sonst die gewählte Game-Boy-Palette
+  palOf(key) {
+    if (Opt.hd === false || !key || !DB.spal || !DB.spal[key]) return Gfx.pal;
+    let p = Gfx.spalRGB[key]; if (!p) p = Gfx.spalRGB[key] = String(DB.spal[key]).trim().split(/\s+/).map(h => [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]);
+    return p.length === 4 && p.every(c => c.every(v => v >= 0)) ? p : Gfx.pal;
+  },
 
   // Liefert ein fertig eingefärbtes Canvas für ein Sprite. mode: '' | 'sil' (dunkle Silhouette) | 'white'
   get(key, flip, mode) {
     const ck = key + '|' + (flip ? 1 : 0) + '|' + (mode || '');
     let c = Gfx.cache[ck];
-    if (!c) { c = Gfx.cache[ck] = Gfx.render(DB.sprites[key] || Gfx.MISSING, flip, mode); }
+    if (!c) { c = Gfx.cache[ck] = Gfx.render(DB.sprites[key] || Gfx.MISSING, flip, mode, key); }
     return c;
   },
   MISSING: { w: 16, h: 16, px: ['3333333333333333', '3000000000000003', '3033300000033303', '3030000000000303', '3030033333300303', '3000030000300003', '3000000003300003', '3000000033000003', '3000000330000003', '3000000330000003', '3000000000000003', '3030000330000303', '3030000000000303', '3033300000033303', '3000000000000003', '3333333333333333'] },
-  render(s, flip, mode) {
+  render(s, flip, mode, key) {
     const w = Math.max(1, s.w | 0), h = Math.max(1, s.h | 0);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data, px = s.px || [];
+    const x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data, px = s.px || [], P = Gfx.palOf(key);
     for (let j = 0; j < h; j++) {
       const row = px[j] || '';
       for (let i = 0; i < w; i++) {
         const ch = row.charCodeAt(flip ? w - 1 - i : i) - 48;   // '0'..'3' -> 0..3
         if (ch < 0 || ch > 3 || ch !== ch) continue;            // '.' und alles andere = transparent
-        const col = Gfx.pal[mode === 'sil' ? 3 : mode === 'white' ? 0 : ch], o = (j * w + i) * 4;
+        const col = mode === 'sil' ? Gfx.pal[3] : mode === 'white' ? Gfx.pal[0] : P[ch], o = (j * w + i) * 4;
         d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
       }
     }
@@ -178,9 +186,10 @@ const Gfx = {
     for (let i = 0; i < d.length; i += 4) {
       let idx = lut[(d[i] << 16) | (d[i + 1] << 8) | d[i + 2]];
       if (idx === undefined) {
-        // farbiges Animora-Bild: beim Blenden zur Zielfarbe hin mischen; beim Invertieren wie ein Graustufenbild behandeln
-        if (!Gfx.invert) { const t = Math.min(1, Math.abs(f) / 3), c = f > 0 ? pal[0] : pal[3]; d[i] += (c[0] - d[i]) * t; d[i + 1] += (c[1] - d[i + 1]) * t; d[i + 2] += (c[2] - d[i + 2]) * t; continue; }
-        const lum = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; idx = lum > 190 ? 0 : lum > 120 ? 1 : lum > 55 ? 2 : 3;
+        // farbige Bildpunkte: beim Invertieren die Farbe umkehren, beim Blenden zur Zielfarbe hin mischen
+        if (Gfx.invert) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }
+        const t = Math.min(1, Math.abs(f) / 3), c = f > 0 ? pal[0] : pal[3]; if (t) { d[i] += (c[0] - d[i]) * t; d[i + 1] += (c[1] - d[i + 1]) * t; d[i + 2] += (c[2] - d[i + 2]) * t; }
+        continue;
       }
       if (Gfx.invert) idx = 3 - idx;
       idx -= f; if (idx < 0) idx = 0; else if (idx > 3) idx = 3;
