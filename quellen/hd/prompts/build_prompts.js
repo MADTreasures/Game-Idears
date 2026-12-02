@@ -23,7 +23,10 @@ module.exports = { data, STYLES, front, back };
 if (require.main === module) {
   const tpl = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
   const fnSrc = 'const STYLES = ' + JSON.stringify(STYLES) + ';\nconst front = ' + front.toString() + ';\nconst back = ' + back.toString() + ';';
-  fs.writeFileSync(path.join(__dirname, 'animora-bildprompts.html'), tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\n' + fnSrc));
+  const page = tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\n' + fnSrc);
+  fs.writeFileSync(path.join(__dirname, 'animora-bildprompts.html'), page);      // fürs Artifact (Gerüst kommt beim Veröffentlichen dazu)
+  // Eigenständige Datei zum Herunterladen: vollständiges HTML-Dokument
+  fs.writeFileSync(path.join(__dirname, 'Animora-Bildprompts.html'), '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n</head>\n<body>\n' + page + '\n</body>\n</html>\n');
   // Markdown fürs Repo (Stil Pixel-Art)
   const md = ['# Animora – Bildprompts für einen Bildgenerator', '',
     'Je Animora zwei Prompts (englisch): **Vorderansicht** (schaut nach links, Dreiviertelansicht) und **Rückansicht** (das eigene Animora im Kampf).',
