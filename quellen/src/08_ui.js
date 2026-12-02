@@ -176,7 +176,7 @@ const UI = {
     const l = UI.push({
       draw() {
         Gfx.clear(0); Gfx.text(o.title || 'NAME?', 8, 4);
-        if (o.icon) Gfx.spr(o.icon, 136, 0);
+        if (o.icon) Gfx.monSpr(o.icon, 136, 0);
         for (let i = 0; i < max; i++) { if (i < name.length) Gfx.text(name[i], 40 + i * 8, 18); Gfx.rect(40 + i * 8, 27, 7, 1, i === name.length ? 3 : 1); }
         Gfx.box(0, 32, 160, 92);
         const rows = UI.NAME_PAGES[page];
@@ -211,12 +211,12 @@ const UI = {
     species: null,
     draw() {
       if (!this.species) return;
-      const sp = Data.mon(this.species), c = Gfx.get(sp.sprites.front), name = sp.name.substr(0, 10);
-      const w = U.clamp(Math.max(c.width + 16, name.length * 8 + 16), 56, 100), h = U.clamp(c.height + 38, 56, 94);
+      const sp = Data.mon(this.species), c = Gfx.mon(sp.sprites.front), cw = Gfx.dw(c), ch = Gfx.dh(c), name = sp.name.substr(0, 10);
+      const w = U.clamp(Math.max(cw + 16, name.length * 8 + 16), 56, 100), h = U.clamp(ch + 38, 56, 94);
       const x = Math.max(0, 52 - (w >> 1)), y = Math.max(0, 48 - (h >> 1)), cx = x + (w >> 1), ih = h - 38;
       Gfx.box(x, y, w, h);
       Gfx.ctx.save(); Gfx.ctx.beginPath(); Gfx.ctx.rect(x + 5, y + 5, w - 10, ih + 4); Gfx.ctx.clip();      // übergrosse Sprites bleiben im Rahmen
-      Gfx.ctx.drawImage(c, cx - (c.width >> 1), y + 8 + Math.max(0, (ih - c.height) >> 1)); Gfx.ctx.restore();
+      Gfx.drawC(c, cx - (cw >> 1), y + 8 + Math.max(0, (ih - ch) >> 1)); Gfx.ctx.restore();
       Gfx.textC(name, cx, y + h - 26);
       Gfx.textC(sp.types.filter(Boolean).map(t => Data.type(t).name.toUpperCase().substr(0, 7)).join('/').substr(0, (w - 16) >> 3), cx, y + h - 16, 2);
     }

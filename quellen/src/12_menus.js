@@ -23,7 +23,7 @@ const Menus = {
   drawMonRow(m, y, selected, mark) {
     const sp = Mon.sp(m), bob = selected && (Engine.ticks >> 4) & 1 ? -1 : 0;
     if (selected) Gfx.text('▶', 0, y + 4); else if (mark) Gfx.text('▶', 0, y + 4, 1);
-    Gfx.spr(sp.sprites.icon, 9, y + bob);
+    Gfx.monSpr(sp.sprites.icon, 9, y + bob);
     Gfx.text(Mon.name(m).substr(0, 10), 28, y); Gfx.textR(m.hp <= 0 ? 'K.O.' : m.status ? STATUS[m.status].tag : 'Lv' + m.level, 152, y);
     const max = Mon.maxHp(m), w = m.hp <= 0 ? 0 : Math.max(1, Math.round(48 * m.hp / max));
     Gfx.rect(28, y + 11, 50, 4, 3); Gfx.rect(29, y + 12, 48, 2, 0); Gfx.rect(29, y + 12, w, 2, m.hp * 5 <= max ? 3 : 2);
@@ -62,7 +62,7 @@ const Menus = {
     const layer = UI.push({
       draw() {
         const m = list[i], sp = Mon.sp(m), max = Mon.maxHp(m); Gfx.clear(0);
-        const c = Gfx.get(Mon.frontKey(m)); Gfx.ctx.drawImage(c, 28 - (c.width >> 1), 46 - c.height);
+        const c = Gfx.mon(Mon.frontKey(m)); Gfx.drawC(c, 28 - (Gfx.dw(c) >> 1), 46 - Gfx.dh(c));
         Gfx.text('No.' + U.pad(sp.no | 0, 3, '0'), 4, 50);
         Gfx.text(Mon.name(m).substr(0, 11), 64, 4); Gfx.text('Lv' + m.level, 64, 14); Gfx.textR(m.hp <= 0 ? 'K.O.' : m.status ? STATUS[m.status].tag : 'OK', 152, 14);
         Gfx.text('LP', 64, 26); Gfx.textR(m.hp + '/' + max, 152, 26);
@@ -170,7 +170,7 @@ const Menus = {
         if (!G.seen[sp.id]) { await UI.say('Über dieses Animora ist noch nichts bekannt.'); continue; }
         const page = UI.push({
           draw() {
-            Gfx.clear(0); const c = Gfx.get(sp.sprites.front); Gfx.ctx.drawImage(c, 32 - (c.width >> 1), 52 - c.height);
+            Gfx.clear(0); const c = Gfx.mon(sp.sprites.front); Gfx.drawC(c, 32 - (Gfx.dw(c) >> 1), 52 - Gfx.dh(c));
             Gfx.text('No.' + U.pad(sp.no | 0, 3, '0'), 72, 6); Gfx.text(sp.name.substr(0, 10), 72, 18); Gfx.text((sp.kind || '').substr(0, 10), 72, 30, 2);
             sp.types.filter(Boolean).forEach((t, k) => Gfx.text(Data.type(t).name.toUpperCase().substr(0, 10), 72, 42 + k * 9, 2));
             Gfx.box(0, 60, 160, 84);
@@ -231,7 +231,7 @@ const Menus = {
     for (;;) {
       const inGame = World.active && !Battle.active;
       const ds = DB.meta.difficulties || [];
-      const items = ['TEXT   ' + ['LANGSAM', 'MITTEL', 'SCHNELL'][Opt.text], 'TON    ' + (Opt.sound ? 'AN' : 'AUS'), 'MUSIK  ' + (Opt.music ? 'AN' : 'AUS'), 'FARBE  ' + Gfx.PALETTES[Opt.pal].name, 'TOUCH  ' + tl[Opt.touch]].concat(inGame && ds.length > 1 ? ['STUFE  ' + ((G.diff | 0) + 1) + '/' + ds.length] : [], inGame ? ['ZUM TITELBILD'] : [], ['ZURÜCK']);
+      const items = ['TEXT   ' + ['LANGSAM', 'MITTEL', 'SCHNELL'][Opt.text], 'TON    ' + (Opt.sound ? 'AN' : 'AUS'), 'MUSIK  ' + (Opt.music ? 'AN' : 'AUS'), 'FARBE  ' + Gfx.PALETTES[Opt.pal].name, 'TOUCH  ' + tl[Opt.touch], 'BILDER ' + (Opt.hd !== false ? 'FARBIG' : 'KLASSIK')].concat(inGame && ds.length > 1 ? ['STUFE  ' + ((G.diff | 0) + 1) + '/' + ds.length] : [], inGame ? ['ZUM TITELBILD'] : [], ['ZURÜCK']);
       const r = await UI.menu({ x: 0, y: 0, w: 160, items: items, sel: sel, title: 'OPTIONEN' }); if (r < 0 || items[r] === 'ZURÜCK') return;
       if (items[r].indexOf('STUFE') === 0) { const i = await UI.choice('Schwierigkeit: ' + Game.diff().name + '. Neue Stufe wählen?', ds.map(d => d.name), true, G.diff); if (i >= 0) { G.diff = i; await UI.say(ds[i].name + ': ' + (ds[i].desc || '')); } sel = r; continue; }
       if (items[r] === 'ZUM TITELBILD') { if (await UI.ask('Ohne Speichern zum Titelbild?', true)) { Engine.toTitle(); await new Promise(() => { }); } sel = r; continue; }
@@ -240,6 +240,7 @@ const Menus = {
       else if (r === 2) { Opt.music = !Opt.music; Sound.applyOptions(); }
       else if (r === 3) { Opt.pal = pals[(pals.indexOf(Opt.pal) + 1) % pals.length]; Gfx.setPalette(Opt.pal); }
       else if (r === 4) { Opt.touch = touch[(touch.indexOf(Opt.touch) + 1) % 3]; Shell.applyTouch(); }
+      else if (r === 5) { Opt.hd = Opt.hd === false; Gfx.invalidate(); Shell.layout(); }      // Animoras farbig in 4-facher Auflösung oder klassisch grün
       saveOpt();
     }
   },
@@ -288,7 +289,7 @@ const Menus = {
     const l = UI.push({
       draw() {
         const n = G.party.length, w = Math.max(48, n * 20 + 16), x = 80 - (w >> 1); Gfx.box(x, 28, w, 40);
-        G.party.forEach((m, i) => { const ix = x + 8 + i * 20; Gfx.spr(Mon.sp(m).sprites.icon, ix, 36); if (i < lit) { Gfx.rect(ix + 7, 56, 3, 7, 3); Gfx.rect(ix + 5, 58, 7, 3, 3); if (flash) Battle.star(ix + 8, 34, 3, 3); } else Gfx.rect(ix + 5, 59, 7, 1, 1); });
+        G.party.forEach((m, i) => { const ix = x + 8 + i * 20; Gfx.monSpr(Mon.sp(m).sprites.icon, ix, 36); if (i < lit) { Gfx.rect(ix + 7, 56, 3, 7, 3); Gfx.rect(ix + 5, 58, 7, 3, 3); if (flash) Battle.star(ix + 8, 34, 3, 3); } else Gfx.rect(ix + 5, 59, 7, 1, 1); });
       }
     });
     await wait(20);
@@ -359,7 +360,7 @@ const Menus = {
   // Entwicklungsszene (B bricht ab). Liefert true, wenn sich das Monster entwickelt hat.
   async evolve(m, to) {
     const from = Mon.sp(m), target = Data.mon(to), nm = Mon.name(m); let show = 'a', sil = false;
-    const l = UI.push({ draw() { Gfx.clear(0); const c = Gfx.get((show === 'a' ? from : target).sprites.front, false, sil ? 'sil' : ''); Gfx.ctx.drawImage(c, 80 - (c.width >> 1), 76 - c.height); Gfx.box(0, 96, 160, 48); } });
+    const l = UI.push({ draw() { Gfx.clear(0); const c = Gfx.mon((show === 'a' ? from : target).sprites.front, false, sil ? 'sil' : ''); Gfx.drawC(c, 80 - (Gfx.dw(c) >> 1), 76 - Gfx.dh(c)); Gfx.box(0, 96, 160, 48); } });
     const prev = Sound.wantId; Sound.playSong((DB.meta.songs || {}).evolution);
     try {
       await UI.say('Nanu? ' + nm + ' entwickelt sich!', { keep: true, auto: 70 });

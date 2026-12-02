@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;background:#15171c;overflow:hidden;font-family:sy
 `;
 
 const Shell = {
-  root: null, canvas: null,
+  root: null, canvas: null, wantK: 1,
   init() {
     const st = document.createElement('style'); st.textContent = LM_CSS; document.head.appendChild(st);
     const root = Shell.root = document.createElement('div'); root.id = 'lm-root';
@@ -56,6 +56,10 @@ const Shell = {
     let s = Math.min(aw / SCREEN_W, ah / SCREEN_H);
     s = s >= 1 ? Math.floor(s) : Math.max(0.5, s);
     Shell.canvas.style.width = Math.round(SCREEN_W * s) + 'px'; Shell.canvas.style.height = Math.round(SCREEN_H * s) + 'px';
+    // interne Auflösung: so viele Bildpunkte, wie die Anzeige wirklich hat (höchstens 4 je Game-Boy-Pixel) – damit die
+    // farbigen Animora-Bilder (4-fache Auflösung) scharf sind; im KLASSISCH-Modus genügt 1.
+    Shell.wantK = Opt.hd === false ? 1 : Math.max(1, Math.min(4, Math.round(s * (window.devicePixelRatio || 1))));
+    if (typeof Gfx !== 'undefined' && Gfx.cv) Gfx.setScale(Shell.wantK);
   }
 };
 

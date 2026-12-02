@@ -36,7 +36,7 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   await ff(page, 30); await snap(page, 'Sturmwald');
   // Gewitter: Regen immer, ein kurzer Blitz (das Bild hellt sich auf) etwa alle 9 Sekunden
   const storm = await ev(() => {
-    const light = () => { Engine.draw(); const px = Gfx.ctx.getImageData(0, 0, 160, 144).data, c0 = Gfx.pal[0]; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] === c0[0] && px[i + 1] === c0[1] && px[i + 2] === c0[2]) n++; return n; };
+    const light = () => { Engine.draw(); const px = Gfx.read().data, c0 = Gfx.pal[0]; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] === c0[0] && px[i + 1] === c0[1] && px[i + 2] === c0[2]) n++; return n; };
     const a0 = World.anim; World.anim = 540 * 7 + 200; const calm = light(); World.anim = 540 * 7 + 1; const flash = light(); World.anim = 540 * 7 + 6; const bolt = light(); World.anim = a0; return { calm, flash, bolt };
   });
   ok(storm.flash > storm.calm * 1.3, 'Gewitter: Beim Blitz hellt das Bild auf (' + storm.calm + ' -> ' + storm.flash + ' helle Pixel), sonst nur Regen');
@@ -67,9 +67,9 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) pro
   ok(await ev(() => window.__says.some(s => /Krone aus Blitzen/.test(s))), 'Die Begegnung beschreibt die Blitzkrone');
   // Animation Kronenblitz: Bilder während der Animation (Krone wächst, Blitze schlagen ein)
   const anim = await ev(async () => {
-    const shots = [], base = (() => { Engine.draw(); return Gfx.ctx.getImageData(0, 0, 160, 144).data; })();
+    const shots = [], base = (() => { Engine.draw(); return Gfx.read().data; })();
     let done = false; Battle.runAnim('crown', 'e', 'p').then(() => { done = true; });
-    const diff = () => { Engine.draw(); const px = Gfx.ctx.getImageData(0, 0, 160, 144).data; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] !== base[i]) n++; return n; };
+    const diff = () => { Engine.draw(); const px = Gfx.read().data; let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] !== base[i]) n++; return n; };
     for (let i = 0; i < 120 && !done; i++) { Engine.tick(); await LMDebug.yield(); if (i % 6 === 0) shots.push(diff()); if (i === 18 || i === 36) window.__snapNow = (window.__snapNow || 0) + 1; }
     return { done, max: Math.max(...shots), frames: shots.length };
   });

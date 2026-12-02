@@ -614,11 +614,11 @@ const Battle = {
       if ((ouchT > 0 || (weak && (Engine.ticks & 32))) && DB.sprites[sp.ouch]) key = sp.ouch; else if ((bt < 7 || (bt > 16 && bt < 21 && (spc.no & 1))) && DB.sprites[sp.blink]) key = sp.blink;
     } else if (spc && key === spc.sprites.front && m.status === 'sleep' && DB.sprites[spc.sprites.blink]) key = spc.sprites.blink;      // schlafend: Augen zu
     if (kind === 'trainer' && p && v.pPose && DB.sprites[key + v.pPose]) key += v.pPose;
-    const c = Gfx.get(key, false, flash > 0 ? 'white' : ''); if (p && base === 1 && c.width <= 32) base = 2;      // kleine Rückansichten werden 2x gezeichnet
+    const c = Gfx.mon(key, false, flash > 0 ? 'white' : ''), cw = Gfx.dw(c), ch = Gfx.dh(c); if (p && base === 1 && cw <= 32) base = 2;      // kleine Rückansichten werden 2x gezeichnet; Animoras farbig in 4-facher Auflösung
     const scl = kind === 'mon' ? (p ? v.pScale : v.eScale) : 1, sc = base * scl, sink = p ? v.pSink : v.eSink, sq = kind === 'mon' ? ((p ? v.pSq : v.eSq) | 0) * base : 0;
-    let w = c.width * sc - sq * 0.7, h = c.height * sc + sq, cx = (p ? 36 : 124) + (p ? v.pX : v.eX) + (v.shake ? ((v.shake & 2) ? 2 : -2) : 0), by = (p ? 96 : 50) + ((p ? v.pY : v.eY) | 0);
+    let w = cw * sc - sq * 0.7, h = ch * sc + sq, cx = (p ? 36 : 124) + (p ? v.pX : v.eX) + (v.shake ? ((v.shake & 2) ? 2 : -2) : 0), by = (p ? 96 : 50) + ((p ? v.pY : v.eY) | 0);
     if (kind === 'mon' && sink <= 0 && scl > 0.5) {            // Schatten am Boden (wird kleiner, wenn das Monster springt)
-      const gy = (p ? 96 : 50), lift = Math.max(0, gy - by), sw = Math.round(c.width * sc * 0.36 * (1 - Math.min(0.5, lift / 24)));
+      const gy = (p ? 96 : 50), lift = Math.max(0, gy - by), sw = Math.round(cw * sc * 0.36 * (1 - Math.min(0.5, lift / 24)));
       if (!p) { Gfx.rect(cx - sw, gy - 2, sw * 2, 1, 1); Gfx.rect(cx - sw - 2, gy - 1, sw * 2 + 4, 2, 1); Gfx.rect(cx - sw, gy + 1, sw * 2, 1, 1); for (let i = -sw; i < sw; i += 4) Gfx.rect(cx + i, gy - 1 + ((i >> 2) & 1), 2, 1, 2); }
     }
     const calm = !!spc && sink <= 0 && scl === 1 && !atk && !sq && !(p ? v.pX : v.eX) && !(p ? v.pY : v.eY);
@@ -630,9 +630,9 @@ const Battle = {
       else if (idle !== 'none') h -= (Math.floor(t / (m.status === 'sleep' ? 46 : 28)) & 1) * base;
       if (m.hp > 0 && ((m.hp * 5 <= Mon.maxHp(m) && !m.status && (t & 16)) || m.status === 'shake')) cx += (t & 2) ? 1 : -1;
     }
-    if (sink > 0) { const vis = Math.max(0, c.height - sink / base); Gfx.ctx.drawImage(c, 0, 0, c.width, vis, Math.round(cx - w / 2), Math.round(by - vis * sc), w, vis * sc); }
-    else Gfx.ctx.drawImage(c, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
-    if (calm) { const hf = Mon.hurtForm(m), fx = Battle.STATUS_FX[m.status] || (hf && hf.fx) || (m.teach ? 'twinkle' : '') || Mon.fxOf(spc); if (fx) Battle.monFx(fx, cx, by, w, c.height * sc, p ? 1 : 0); }      // Träger eines Lehr-Gegenstands (Goldband) funkeln
+    if (sink > 0) { const vis = Math.max(0, ch - sink / base); Gfx.drawC(c, Math.round(cx - w / 2), Math.round(by - vis * sc), w, vis * sc, 0, 0, cw, vis); }
+    else Gfx.drawC(c, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+    if (calm) { const hf = Mon.hurtForm(m), fx = Battle.STATUS_FX[m.status] || (hf && hf.fx) || (m.teach ? 'twinkle' : '') || Mon.fxOf(spc); if (fx) Battle.monFx(fx, cx, by, w, ch * sc, p ? 1 : 0); }      // Träger eines Lehr-Gegenstands (Goldband) funkeln
   },
   STATUS_FX: { poison: 'bubble', burn: 'ember', para: 'spark', freeze: 'flake', sleep: 'zzz', blind: 'twinkle', fear: 'drip', shake: 'drip', micro: 'dust' },
   // Dauer-Effekte um ein Monster (MON_FX): cx = Mitte, by = Unterkante, w/h = Grösse des Bildes. Rein dekorativ.

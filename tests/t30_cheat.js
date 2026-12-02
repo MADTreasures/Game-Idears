@@ -50,7 +50,7 @@ const codeOf = html => { const a = html.indexOf('id="lm-engine">') + 15, b = htm
   });
   const choose = l => ev(l => window.__choose(l), l), menu = () => ev(() => window.__menu());
   await ff(page, 10); await shot(page, 'cheat_welt.png');
-  const mark = await ev(() => { Engine.draw(); const a = Gfx.ctx.getImageData(0, 135, 44, 9).data.join(); const o = Cheat.overlay; Cheat.overlay = () => { }; Engine.draw(); const b = Gfx.ctx.getImageData(0, 135, 44, 9).data.join(); Cheat.overlay = o; return a !== b; });
+  const mark = await ev(() => { Engine.draw(); const a = Array.from(Gfx.read().data).slice(135 * 640, 144 * 640).join(); const o = Cheat.overlay; Cheat.overlay = () => { }; Engine.draw(); const b = Array.from(Gfx.read().data).slice(135 * 640, 144 * 640).join(); Cheat.overlay = o; return a !== b; });
   ok(mark, 'In der Welt steht unten links die Marke CHEAT');
 
   // ---------- 4) Hauptmenü -> CHEATS ----------

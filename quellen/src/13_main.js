@@ -47,7 +47,7 @@ const Title = {
         Gfx.clear(0);
         if (DB.sprites.s_logo) Gfx.spr('s_logo', 80 - (DB.sprites.s_logo.w >> 1), 4); else Gfx.textC((DB.meta.title || 'ANIMORA').toUpperCase(), 80, 16);
         if (DB.meta.subtitle) Gfx.textC('- ' + String(DB.meta.subtitle).toUpperCase() + ' -', 80, (DB.sprites.s_logo ? 4 + DB.sprites.s_logo.h : 26) + 2, 2);      // Untertitel, z.B. MORGENROT
-        if (mon) { const c = Gfx.get(mon.sprites.front); Gfx.ctx.drawImage(c, 80 - (c.width >> 1), (phase ? 80 : 92) - c.height + (((Engine.ticks >> 5) & 1) ? 1 : 0)); }
+        if (mon) { const c = Gfx.mon(mon.sprites.front); Gfx.drawC(c, 80 - (Gfx.dw(c) >> 1), (phase ? 80 : 92) - Gfx.dh(c) + (((Engine.ticks >> 5) & 1) ? 1 : 0)); }
         Gfx.rect(0, 94, 160, 1, 3); Gfx.rect(0, 96, 160, 1, 1);
         if (phase === 0) { if ((Engine.ticks >> 5) & 1) Gfx.textC('- A DRÜCKEN -', 80, 108); Gfx.textC(Trial.active() ? 'TESTVERSION ' + Trial.leftText() : 'v' + LM_VERSION + (LM_hasEditor() ? '  F2:EDITOR' : ''), 80, 132, 2); }
         if (Project.source === 'working' && phase === 0) Gfx.textC('(ARBEITSKOPIE)', 80, 120, 2);

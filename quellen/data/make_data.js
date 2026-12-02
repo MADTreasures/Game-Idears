@@ -76,6 +76,7 @@ module.exports = function makeData() {
   // Grosses Spielerbild (Trainerpass): Augen zu
   if (sprites.tr_hero) { const px = sprites.tr_hero.px.slice(), set = (y, xs, ch) => { const r = px[y].split(''); xs.forEach(x => { r[x] = ch; }); px[y] = r.join(''); }; set(12, [15, 16, 23, 24], '0'); set(13, [15, 16, 23, 24], '0'); set(14, [14, 15, 16, 17, 22, 23, 24, 25], '3'); sprites.tr_hero_blink = { w: sprites.tr_hero.w, h: sprites.tr_hero.h, px: px }; }
   // Mimik-Bilder (Blinzeln / getroffen) den Monstern zuordnen, wenn es sie gibt
+  { const F = require('./farben.js'), miss = C.monsters.filter(m => !F[m.id]).map(m => m.id); if (miss.length) { console.error('Farben fehlen für: ' + miss.join(', ')); process.exitCode = 1; } for (const m of C.monsters) if (F[m.id]) m.colors = F[m.id]; }      // Farben der HD-Bilder (data/farben.js)
   for (const m of C.monsters) { const f = m.sprites.front; if (sprites[f + '_blink']) m.sprites.blink = f + '_blink'; if (sprites[f + '_hurt']) m.sprites.ouch = f + '_hurt'; }
   tufts('t_snow', 't_deepsnow', 0, '2', '1'); tufts('t_snow', 't_deepsnow_b', 1, '2', '1'); tufts('t_dirt', 't_drygrass', 0, '3', '2'); tufts('t_dirt', 't_drygrass_b', 1, '3', '2');
   // Grossbuchstaben-Umlaute höher zeichnen (Punkte in Zeile 0, Buchstabe ab Zeile 1), damit sie sich von ä/ö/ü unterscheiden.
