@@ -81,6 +81,7 @@ details.ptxt summary { font-size: 13px; color: var(--muted); cursor: pointer }
 .slot img { width: 100%; height: 100%; object-fit: contain }
 .slot .plus { font-family: var(--f-display); font-size: 26px; line-height: 1 }
 .empty { color: var(--muted) }
+.xnote { margin: 0; font-size: 13px; color: var(--gold); background: var(--gold-soft); border-radius: 6px; padding: 6px 10px }
 .lb { position: fixed; inset: 0; background: rgba(10, 12, 20, .78); display: grid; place-items: center; z-index: 20;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
 .lb figure { margin: 0; background: var(--surface); border-radius: 10px; padding: 12px; display: grid; gap: 10px; max-width: min(92vw, 720px) }
@@ -150,7 +151,11 @@ const byId = Object.fromEntries(DATA.map(d => [d.id, d]));
 let style = 'pixel', filt = 'all', imgs = {}, hoverSlot = null, pickFor = null, canWrite = false;
 try { const s = localStorage.getItem('animora-prompt-style'); if (s === 'pixel' || s === 'illu') style = s; } catch (e) { /* ohne Speicher */ }
 const say = (t, err) => { const m = $('msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
-const fileName = (d, slot, type) => pad(d.no) + '-' + d.id + '-' + SLOTS.find(s => s[0] === slot)[2] + '.' + (EXT[type] || 'png');
+// Bildfelder eines Animoras: die vier üblichen plus Sonderbilder (Flaschi mit Riss, Bodenlos im Angriff)
+const slotsOf = d => SLOTS.map(([k, label, file]) => ({ k, label, file, opt: k === 'blink' || k === 'ouch', prompt: st => PROMPTS[k](d.s, st, d.bk) }))
+  .concat((d.extra || []).map(x => ({ k: x.k, label: x.label, file: x.file, opt: false, extra: true, prompt: st => x.tpl.replace('%STYLE%', st) })));
+const slotOf = (d, k) => slotsOf(d).find(x => x.k === k) || { k, label: k, file: k };
+const fileName = (d, slot, type) => pad(d.no) + '-' + d.id + '-' + slotOf(d, slot).file + '.' + (EXT[type] || 'png');
 
 // ---------- Speicher: in Claude (db + assets) oder lokal im Browser (IndexedDB) ----------
 const Local = {
@@ -171,10 +176,10 @@ const Local = {
 const Cloud = {
   db: null, assets: null, chain: {},
   col() { return Cloud.db.collection('bilder'); },
-  toEntries(data) { const o = {}; for (const [slot] of SLOTS) { const v = data && data[slot]; if (v && v.id) o[slot] = { url: '/_blob/' + v.id, type: v.type, size: v.size, ref: v.id }; } return o; },
+  toEntries(data) { const o = {}; for (const slot of Object.keys(data || {})) { const v = data[slot]; if (v && v.id) o[slot] = { url: '/_blob/' + v.id, type: v.type, size: v.size, ref: v.id }; } return o; },
   // Schreibvorgänge je Animora nacheinander (ein Schreiben pro Dokument zur selben Zeit)
   queue(id, fn) { const p = (Cloud.chain[id] || Promise.resolve()).then(fn, fn); Cloud.chain[id] = p.catch(() => {}); return p; },
-  doc(id) { const cur = imgs[id] || {}, body = {}; for (const [slot] of SLOTS) if (cur[slot]) body[slot] = { id: cur[slot].ref, type: cur[slot].type, size: cur[slot].size }; return body; },
+  doc(id) { const cur = imgs[id] || {}, body = {}; for (const slot of Object.keys(cur)) if (cur[slot]) body[slot] = { id: cur[slot].ref, type: cur[slot].type, size: cur[slot].size }; return body; },
   async put(id, slot, file) {
     const old = imgs[id] && imgs[id][slot], up = await Cloud.assets.upload(file, { type: file.type });
     const e = { url: up.url, type: up.contentType, size: up.sizeBytes, ref: up.id };
@@ -234,30 +239,31 @@ function card(d) {
   if (d.icon) head.querySelector('.pic img').alt = 'Bisheriges Bild von ' + d.name;
   el.append(head);
   const copies = document.createElement('div'); copies.className = 'copies';
-  copies.innerHTML = SLOTS.map(([k, label]) => '<button type="button" class="copy' + (k === 'blink' || k === 'ouch' ? ' opt' : '') + '" data-k="' + k + '" aria-label="Prompt ' + label + ' kopieren">Prompt ' + label + '</button>').join('');
+  copies.innerHTML = slotsOf(d).map(x => '<button type="button" class="copy' + (x.opt ? ' opt' : '') + '" data-k="' + x.k + '" aria-label="Prompt ' + x.label + ' kopieren">Prompt ' + x.label + '</button>').join('');
   const det = document.createElement('details'); det.className = 'ptxt';
-  det.innerHTML = '<summary>Prompt-Texte ansehen</summary>' + SLOTS.map(([k, label]) => '<span class="lbl">' + label + (k === 'blink' || k === 'ouch' ? ' (freiwillig)' : '') + '</span><p class="txt" data-k="' + k + '"></p>').join('');
+  det.innerHTML = '<summary>Prompt-Texte ansehen</summary>' + slotsOf(d).map(x => '<span class="lbl">' + x.label + (x.opt ? ' (freiwillig)' : '') + '</span><p class="txt" data-k="' + x.k + '"></p>').join('');
   const slots = document.createElement('div'); slots.className = 'slots';
-  for (const [slot, label] of SLOTS) {
+  for (const x of slotsOf(d)) {
     const w = document.createElement('div'); w.className = 'slotw';
     w.innerHTML = '<span class="lbl"></span><div class="slot" tabindex="0" role="button"></div>';
-    const l = w.querySelector('.lbl'); l.textContent = label;
-    if (slot === 'blink' || slot === 'ouch') { const o = document.createElement('span'); o.className = 'opt'; o.textContent = ' (freiwillig)'; l.append(o); }
-    const s = w.querySelector('.slot'); s.dataset.slot = slot; s.dataset.id = d.id;
+    const l = w.querySelector('.lbl'); l.textContent = x.label;
+    if (x.opt) { const o = document.createElement('span'); o.className = 'opt'; o.textContent = ' (freiwillig)'; l.append(o); }
+    const s = w.querySelector('.slot'); s.dataset.slot = x.k; s.dataset.id = d.id;
     slots.append(w);
   }
   el.append(copies, det, slots);
+  if (d.extra) { const n = document.createElement('p'); n.className = 'xnote'; n.textContent = d.extra.map(x => x.label).join(' und ') + ': diese Bilder braucht das Spiel zusätzlich (' + (d.id === 'flaschi' ? 'Flaschi mit Riss, wenn Wasser herausspritzt' : 'Bodenlos, wenn es aus dem Loch schnellt') + ').'; el.append(n); }
   return el;
 }
 function fillPrompts() {
   for (const el of $('grid').children) {
     const d = byId[el.dataset.id], st = STYLES[style];
-    for (const [k] of SLOTS) el.querySelector('.txt[data-k="' + k + '"]').textContent = PROMPTS[k](d.s, st);
+    for (const x of slotsOf(d)) el.querySelector('.txt[data-k="' + x.k + '"]').textContent = x.prompt(st);
   }
   for (const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed', String(b.dataset.st === style));
 }
 function renderSlot(s) {
-  const e = imgs[s.dataset.id] && imgs[s.dataset.id][s.dataset.slot], d = byId[s.dataset.id], label = SLOTS.find(x => x[0] === s.dataset.slot)[1];
+  const e = imgs[s.dataset.id] && imgs[s.dataset.id][s.dataset.slot], d = byId[s.dataset.id], label = slotOf(d, s.dataset.slot).label;
   s.classList.toggle('filled', !!e); s.textContent = '';
   if (e) {
     const img = document.createElement('img'); img.src = e.url; img.alt = d.name + ' – ' + label; img.loading = 'lazy'; s.append(img);
@@ -270,10 +276,10 @@ function renderSlot(s) {
 function renderAll() {
   let nf = 0, nb = 0;
   for (const el of $('grid').children) {
-    const id = el.dataset.id, e = imgs[id] || {}, done = !!(e.front && e.back);
+    const id = el.dataset.id, e = imgs[id] || {}, need = ['front', 'back'].concat((byId[id].extra || []).map(x => x.k)), have = need.filter(k => e[k]).length, done = have === need.length;
     if (e.front) nf++; if (e.back) nb++;
     el.dataset.done = done ? '1' : '0';
-    const p = el.querySelector('.pill'); p.textContent = done ? 'Fertig' : ((e.front ? 1 : 0) + (e.back ? 1 : 0)) + ' / 2'; p.classList.toggle('done', done);
+    const p = el.querySelector('.pill'); p.textContent = done ? 'Fertig' : have + ' / ' + need.length; p.classList.toggle('done', done);
     for (const s of el.querySelectorAll('.slot')) if (!s.classList.contains('busy')) renderSlot(s);
   }
   $('s-front').textContent = nf + ' / ' + DATA.length; $('s-back').textContent = nb + ' / ' + DATA.length;
@@ -296,7 +302,7 @@ async function putImage(s, file) {
   if (!Store || !canWrite) return;
   if (!file || !EXT[file.type]) { say('Bitte ein Bild als PNG, JPG, WEBP oder GIF wählen.', true); return; }
   if (file.size > 20 * 1048576) { say('Das Bild ist grösser als 20 MB. Bitte kleiner speichern.', true); return; }
-  const d = byId[s.dataset.id], label = SLOTS.find(x => x[0] === s.dataset.slot)[1];
+  const d = byId[s.dataset.id], label = slotOf(byId[s.dataset.id], s.dataset.slot).label;
   s.classList.add('busy'); s.textContent = 'Wird gespeichert …';
   try {
     const e = await Store.put(d.id, s.dataset.slot, file);
@@ -308,7 +314,7 @@ async function putImage(s, file) {
   s.classList.remove('busy'); renderAll();
 }
 async function removeImage(s) {
-  const d = byId[s.dataset.id], label = SLOTS.find(x => x[0] === s.dataset.slot)[1];
+  const d = byId[s.dataset.id], label = slotOf(byId[s.dataset.id], s.dataset.slot).label;
   s.classList.add('busy');
   try { await Store.remove(d.id, s.dataset.slot); if (Store === Local) { const r = Object.assign({}, imgs[d.id]); delete r[s.dataset.slot]; imgs[d.id] = r; } say(d.name + ' – ' + label + ' gelöscht.'); usage(); }
   catch (err) { say('Löschen hat nicht geklappt. Versuch es nochmals.', true); }
@@ -345,7 +351,7 @@ function makeZip(files) {
   return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
 }
 async function zipAll() {
-  const list = []; for (const d of DATA) for (const [slot] of SLOTS) { const e = imgs[d.id] && imgs[d.id][slot]; if (e) list.push([d, slot, e]); }
+  const list = []; for (const d of DATA) for (const { k: slot } of slotsOf(d)) { const e = imgs[d.id] && imgs[d.id][slot]; if (e) list.push([d, slot, e]); }
   if (!list.length) return;
   const btn = $('zip'); btn.disabled = true; const files = [];
   try {
