@@ -1,0 +1,35 @@
+// Baut die Prompt-Seite (HTML, Artifact) und eine Markdown-Fassung für das Repo.
+'use strict';
+const fs = require('fs'), path = require('path');
+const HD = path.join(__dirname, '..', 'build', 'hd');
+const S = require('./subjects.js'), M0 = require(path.join(HD, 'ref', 'monsters.json')), M = (Array.isArray(M0) ? M0 : Object.values(M0)).sort((a, b) => a.no - b.no);
+const TYPES = { feuer: 'Feuer', wasser: 'Wasser', pflanze: 'Pflanze', normal: 'Normal', flug: 'Flug', kaefer: 'Käfer', elektro: 'Elektro', boden: 'Boden', gestein: 'Gestein', plastik: 'Plastik', eis: 'Eis', gift: 'Gift', geist: 'Geist', kaese: 'Käse', buero: 'Büro', psycho: 'Psycho', glitzer: 'Glitzer', kampf: 'Kampf', drache: 'Drache', stahl: 'Stahl' };
+const name = id => (M.find(m => m.id === id) || {}).name || id;
+const data = M.map(m => {
+  const evo = [];
+  for (const f of m.from || []) { const src = M.find(x => x.id === f), e = (src.evo || []).find(s => s.startsWith(m.id + '@')); evo.push('aus ' + src.name + (e ? ' (Lv. ' + e.split('@')[1] + ')' : '')); }
+  for (const e of m.evo || []) { const [to, lv] = e.split('@'); evo.push('wird ab Lv. ' + lv + ' zu ' + name(to)); }
+  let icon = ''; try { icon = require(path.join(HD, 'cache', m.id + '.json')).entries.icon.png || ''; } catch (e) { /* ohne Bild */ }
+  return { id: m.id, no: m.no, name: m.name, kind: m.kind, types: m.types.map(t => TYPES[t] || t), evo: evo.join(' · '), legend: ['ramboss', 'donrath'].includes(m.id), s: S[m.id], icon };
+});
+// Vorlagen (englisch): Stil + Bildaufbau; die Seite setzt den gewählten Stil ein
+const STYLES = {
+  pixel: 'Style: detailed high-resolution pixel art sprite, crisp dark colored outlines, cel shading with 3 to 4 tones per color, vibrant harmonious colors, light coming from the upper left.',
+  illu: 'Style: clean 2D game creature illustration, bold dark colored outlines, cel shading, vibrant harmonious colors, light coming from the upper left, simple clear shapes that stay readable when small.'
+};
+const front = (s, st) => 'Original creature design for a cute monster-collecting RPG. ' + s + ' ' + st + ' Three-quarter view, facing left, full body, centered; the creature fills most of the image and nothing is cut off. Plain white background, no text, no border, no ground shadow, only this one creature. Square image (1:1).';
+const back = (s, st) => 'Back view of an original creature for a cute monster-collecting RPG. This is how the creature looks from the front: ' + s + ' Now show exactly this creature from behind and slightly above, as if standing right behind it: its back, the back of its head, its ears or horns, tail and wings are visible; eyes and mouth are hidden. Same colors and proportions. ' + st + ' Full body, centered, nothing cut off. Plain white background, no text, no border, no ground shadow. Square image (1:1).';
+module.exports = { data, STYLES, front, back };
+if (require.main === module) {
+  const tpl = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
+  const fnSrc = 'const STYLES = ' + JSON.stringify(STYLES) + ';\nconst front = ' + front.toString() + ';\nconst back = ' + back.toString() + ';';
+  fs.writeFileSync(path.join(__dirname, 'animora-bildprompts.html'), tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\n' + fnSrc));
+  // Markdown fürs Repo (Stil Pixel-Art)
+  const md = ['# Animora – Bildprompts für einen Bildgenerator', '',
+    'Je Animora zwei Prompts (englisch): **Vorderansicht** (schaut nach links, Dreiviertelansicht) und **Rückansicht** (das eigene Animora im Kampf).',
+    'Stil hier: Pixel-Art. Für gezeichneten Stil den Satz "Style: …" ersetzen durch:', '', '> ' + STYLES.illu, '',
+    'Technik: quadratisch, weisser Hintergrund, ganze Figur, nichts abgeschnitten, kein Text. Dateien benennen als `001-glutwelp-vorne.png` / `001-glutwelp-hinten.png`.', ''];
+  for (const d of data) md.push('## Nr. ' + String(d.no).padStart(3, '0') + ' ' + d.name + ' (' + d.kind + ', ' + d.types.join('/') + ')' + (d.evo ? ' – ' + d.evo : ''), '', '**Vorne:**', '', '```', front(d.s, STYLES.pixel), '```', '', '**Hinten:**', '', '```', back(d.s, STYLES.pixel), '```', '');
+  fs.writeFileSync(path.join(__dirname, 'BILDPROMPTS.md'), md.join('\n'));
+  console.log('ok', data.length, Math.round(fs.statSync(path.join(__dirname, 'animora-bildprompts.html')).size / 1024) + ' KB');
+}

@@ -1,0 +1,135 @@
+<title>Animora Bildprompts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: kurze Anleitung oben, darunter Stilwahl + Suche, dann eine Karte je Animora (1 Spalte am Handy, 2–3 am Bildschirm) */
+:root {
+  --bg: #f4f4ec; --surface: #ffffff; --surface-2: #eef1f8; --fg: #181828; --muted: #5a5f78;
+  --accent: #5070b0; --accent-soft: #dde6f6; --line: #d6dbe8; --gold: #b07a10; --gold-soft: #fbefd0; --ok: #2f8a4f;
+  --f-display: "Pixelify Sans", "Courier New", monospace; --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12131c; --surface: #1c1e2b; --surface-2: #252838; --fg: #e9eaf2; --muted: #a2a7c0;
+  --accent: #8fa8e6; --accent-soft: #2a3352; --line: #31354a; --gold: #f0c050; --gold-soft: #3a3020; --ok: #6fd08f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12131c; --surface: #1c1e2b; --surface-2: #252838; --fg: #e9eaf2; --muted: #a2a7c0;
+  --accent: #8fa8e6; --accent-soft: #2a3352; --line: #31354a; --gold: #f0c050; --gold-soft: #3a3020; --ok: #6fd08f; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 0; letter-spacing: .5px; text-wrap: balance }
+h1 span { color: var(--accent) }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 68ch }
+.how { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px }
+.how h2 { font-family: var(--f-display); font-weight: 500; font-size: 20px; margin: 0 }
+.how ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 80ch }
+.how p { margin: 0; color: var(--muted); max-width: 80ch }
+code { font-family: var(--f-mono); font-size: 13px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface) }
+.seg button { font: 600 14px var(--f-body); color: var(--muted); background: transparent; border: 0; padding: 8px 14px; cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface) }
+.seg button:focus-visible, .copy:focus-visible, #q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.lbl { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#q { font: 15px var(--f-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: min(100%, 280px) }
+.count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; min-width: 0 }
+.card.legend { border-color: var(--gold); box-shadow: inset 0 3px 0 var(--gold) }
+.head { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center }
+.pic { width: 64px; height: 64px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center }
+.pic img { width: 56px; height: 56px }
+.no { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.nm { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.1 }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: 13px; color: var(--muted) }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border-radius: 5px; padding: 2px 7px }
+.chip.gold { background: var(--gold-soft); color: var(--gold) }
+.evo { font-size: 13px; color: var(--muted); margin-top: 2px }
+.pr { display: grid; gap: 6px; min-width: 0 }
+.pr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.copy { font: 600 13px var(--f-body); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; min-width: 92px }
+.copy.done { color: var(--ok) }
+.txt { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.55; background: var(--surface-2); border-radius: 6px; padding: 10px 12px; margin: 0; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all }
+.empty { color: var(--muted) }
+@media (prefers-reduced-motion: no-preference) { .copy { transition: color .15s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Animora <span>Bildprompts</span></h1>
+    <p class="lead">Für alle 88 Animoras je ein Prompt für die Vorderansicht und einer für die Rückansicht. Die Prompts sind auf Englisch, weil Bildgeneratoren damit am zuverlässigsten arbeiten. Das kleine Bild zeigt das bisherige Animora, damit du es erkennst.</p>
+  </header>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">So gehst du vor</h2>
+    <ol>
+      <li>Stil wählen. Er gilt für alle Prompts. Damit das Spiel einheitlich wirkt, alle Animoras im gleichen Stil und mit dem gleichen Generator machen.</li>
+      <li>Vorderansicht kopieren und im Generator einfügen. Das Animora schaut nach links (zum Spieler).</li>
+      <li>Rückansicht erzeugen. Nimmt dein Generator ein Referenzbild an, lade die fertige Vorderansicht mit hoch, dann passen Farben und Form besser.</li>
+      <li>Bilder als PNG speichern, so benennen: <code>001-glutwelp-vorne.png</code> und <code>001-glutwelp-hinten.png</code>, und mir schicken. Ich schneide den Hintergrund weg, passe die Grösse an und baue sie ins Spiel ein.</li>
+    </ol>
+    <p>Blinzeln und das Getroffen-Gesicht sind freiwillig. Kann dein Generator ein Bild bearbeiten, nimm die Vorderansicht und schreib <code>Same image, only the eyes closed</code> bzw. <code>Same image, eyes squeezed shut in pain, mouth open</code>. Sonst nehme ich dafür das normale Bild.</p>
+  </section>
+
+  <div class="bar">
+    <span class="lbl" id="st-l">Stil</span>
+    <div class="seg" role="group" aria-labelledby="st-l">
+      <button type="button" id="st-pixel" data-st="pixel" aria-pressed="true">Pixel-Art</button>
+      <button type="button" id="st-illu" data-st="illu" aria-pressed="false">Gezeichnet</button>
+    </div>
+    <input id="q" type="search" placeholder="Name, Art oder Typ suchen" aria-label="Animora suchen">
+    <span class="count" id="count"></span>
+  </div>
+
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty" hidden>Kein Animora gefunden.</p>
+</div>
+
+<script>
+/*DATA*/
+let style = 'pixel';
+try { const s = localStorage.getItem('animora-prompt-style'); if (s === 'pixel' || s === 'illu') style = s; } catch (e) { /* ohne Speicher */ }
+const grid = document.getElementById('grid'), q = document.getElementById('q');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = n => String(n).padStart(3, '0');
+function card(d) {
+  const el = document.createElement('article'); el.className = 'card' + (d.legend ? ' legend' : ''); el.dataset.id = d.id;
+  el.dataset.find = (d.name + ' ' + d.kind + ' ' + d.types.join(' ') + ' ' + pad(d.no) + ' ' + d.id).toLowerCase();
+  el.innerHTML = '<div class="head"><div class="pic">' + (d.icon ? '<img alt="Bisheriges Bild von ' + esc(d.name) + '" src="' + d.icon + '">' : '') + '</div><div>' +
+    '<div class="no">Nr. ' + pad(d.no) + '</div><div class="nm">' + esc(d.name) + '</div>' +
+    '<div class="meta">' + esc(d.kind) + ' ' + d.types.map(t => '<span class="chip">' + esc(t) + '</span>').join('') + (d.legend ? '<span class="chip gold">Legendär</span>' : '') + '</div>' +
+    (d.evo ? '<div class="evo">' + esc(d.evo) + '</div>' : '') + '</div></div>' +
+    ['front', 'back'].map(k => '<div class="pr"><div class="pr-top"><span class="lbl">' + (k === 'front' ? 'Vorderansicht' : 'Rückansicht') + '</span>' +
+      '<button type="button" class="copy" data-k="' + k + '">Kopieren</button></div><p class="txt" data-k="' + k + '"></p></div>').join('');
+  return el;
+}
+function fill() {
+  for (const el of grid.children) {
+    const d = DATA.find(x => x.id === el.dataset.id), st = STYLES[style];
+    el.querySelector('.txt[data-k="front"]').textContent = front(d.s, st);
+    el.querySelector('.txt[data-k="back"]').textContent = back(d.s, st);
+  }
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.st === style));
+}
+function filter() {
+  const t = q.value.trim().toLowerCase(); let n = 0;
+  for (const el of grid.children) { const show = !t || el.dataset.find.includes(t); el.hidden = !show; if (show) n++; }
+  document.getElementById('count').textContent = n + ' von ' + DATA.length + ' Animoras';
+  document.getElementById('empty').hidden = n > 0;
+}
+for (const d of DATA) grid.appendChild(card(d));
+fill(); filter();
+q.addEventListener('input', filter);
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => {
+  style = b.dataset.st; try { localStorage.setItem('animora-prompt-style', style); } catch (e) { /* ohne Speicher */ } fill();
+});
+grid.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const p = b.closest('.pr').querySelector('.txt'), text = p.textContent;
+  const done = ok => { b.textContent = ok ? 'Kopiert' : 'Markiert'; b.classList.toggle('done', ok); setTimeout(() => { b.textContent = 'Kopieren'; b.classList.remove('done'); }, 1600); };
+  const select = () => { const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => { select(); done(false); }); } catch (err) { select(); done(false); }
+});
+</script>
