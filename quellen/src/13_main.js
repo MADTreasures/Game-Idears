@@ -120,7 +120,7 @@ const Title = {
 const Engine = {
   ticks: 0, waiters: [], editorOpen: false, manual: false, acc: 0, last: 0, gen: 0,
   boot() {
-    Shell.init(); Project.boot(); Gfx.init(Shell.canvas); Input.init();
+    Shell.init(); Project.boot(); Gfx.init(Shell.canvas); Gfx.loadHD(); Input.init();
     if (Project.error) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;background:#7a1f2b;color:#fff;padding:10px;border-radius:6px;font:14px system-ui;z-index:99'; d.textContent = Project.error; document.body.appendChild(d); }
     window.addEventListener('error', e => console.error('Leinenmeister:', e.message));
     requestAnimationFrame(Engine.raf);
@@ -162,7 +162,7 @@ const Engine = {
   startGame(state) { G = state; World.start(); },
   toggleEditor() { if (!LM_hasEditor() || Trial.active()) return; if (Engine.editorOpen) Editor.close(); else Editor.open(); },
   // Nach Änderungen im Editor: Caches verwerfen und sauber neu starten.
-  reloadData() { Data.reindex(); Gfx.invalidate(); Sound.invalidate(); World.dirtyTiles(); },
+  reloadData() { Data.reindex(); Gfx.invalidate(); Gfx.loadHD(); Sound.invalidate(); World.dirtyTiles(); },
   // Testspiel aus dem Editor. o: {map, x, y} (optional; sonst Spielstart). Eigener Speicherplatz, Testteam.
   startTest(o) {
     Engine.reloadData(); Engine.reset(); Game.testMode = true; G = Game.fresh();

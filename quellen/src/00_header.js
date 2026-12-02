@@ -356,19 +356,19 @@
           erreichbar): Gewitter (Map.ambient "storm": Regen, alle ~9 s ein Blitz, das Bild hellt sich zeilenweise auf),
           Tempelruine mit neuen Kacheln (Steinplatten, Säulenstumpf, Ruinenmauer), Waldhüter mit Hinweisen, zwei Trainer,
           eine versteckte Meisterleine im vom Blitz gespaltenen Baum. Donrath (Lv 45) wartet im Tempel, bis es gefangen ist.
-   1.5.0  FARBIGE ANIMORAS IN 4-FACHER AUFLÖSUNG (HD). Welt, Figuren, Menüs und Schrift bleiben im Game-Boy-Look; alle
-          Animora-Bilder (vorne, hinten, Symbol, Blinzeln, getroffen, Angriff, beschädigte Form) erscheinen farbig mit
-          viermal so vielen Bildpunkten. Technik (Abschnitt [03]):
-            - Gfx.k = interne Auflösung (1..4 Bildpunkte je Game-Boy-Pixel). Shell.layout wählt k = Anzeigegrösse x
-              Pixeldichte (höchstens 4); gezeichnet wird weiter in 160x144-Koordinaten (Canvas-Transformation).
-            - Gfx.mon(key) liefert das HD-Bild eines Animora-Sprites, sonst das gewöhnliche; Canvas.lw/.lh = Grösse in
-              Game-Boy-Pixeln. Zeichnen mit Gfx.drawC(c, x, y[, w, h, sx, sy, sw, sh]) bzw. Gfx.monSpr(key, x, y).
-            - Gfx.renderHD leitet das HD-Bild zur Laufzeit aus dem 1x-Bild ab (bleibt im Editor bearbeitbar): Aussenkontur
-              weg, zweimal EPX-Glättung, neue dünne Kontur, Einfärben mit Monster.colors ("hell Haupt dunkel Kontur" für
-              die Stufen 0..3; leer = Farben des ersten Typs, Gfx.TYPE_COLORS), Licht oben links, zwei Schattenstufen.
-              Etwa 1–3 ms je Bild, danach im Cache.
-            - Gfx.present blendet/invertiert auch farbige Bildpunkte; Gfx.read() liefert das Bild in 160x144 (für Tests).
-          Farben aller 88 Animoras in data/farben.js; im Editor Feld "Farben" (mit Prüfung). OPTIONEN -> BILDER FARBIG /
-          KLASSIK schaltet zurück auf die grünen 1x-Bilder (dann k = 1).
+   1.5.0  ANIMORAS NEU GEZEICHNET: FARBIG IN 4-FACHER AUFLÖSUNG (HD). Welt, Figuren, Menüs und Schrift bleiben im
+          Game-Boy-Look; alle Animora-Bilder (vorne, blinzeln, getroffen, hinten, Symbol) sind neu, detailliert und farbig.
+            - Zeichnungen: quellen/hd/mon/<id>.js, gemalt mit dem HD-Maler quellen/hd/hdpaint.js (Teile mit Farbrampen,
+              plastische Schattierung, Kontur, Schlagschatten, Augen-Helfer); Anleitung quellen/hd/ANLEITUNG.md.
+              build.js -> data/make_data.js -> hd/build_hd.js rendert sie zu PNG in DB.hd (Zwischenspeicher hd/cache).
+            - DB.hd[spriteKey] = { w, h, png } (w/h in Game-Boy-Pixeln, Bild 4x so gross; Rückansicht 64x64) oder
+              { w, h, base, x, y, png } = Ausschnitt über "base" (Blinzeln, getroffen). Gfx.loadHD dekodiert beim Start.
+            - Gfx.k = interne Auflösung (1..4 Bildpunkte je Game-Boy-Pixel; Shell.layout: Anzeigegrösse x Pixeldichte).
+              Gezeichnet wird weiter in 160x144-Koordinaten (Canvas-Transformation).
+            - Gfx.mon(key) liefert das HD-Bild (sonst das klassische 1x-Bild); Canvas.lw/.lh = Grösse in Game-Boy-Pixeln;
+              zeichnen mit Gfx.drawC / Gfx.monSpr. Gfx.present blendet/invertiert auch farbige Bildpunkte;
+              Gfx.read() liefert das Bild in 160x144 (für Tests).
+            - Die 1x-Bilder bleiben im Editor bearbeitbar und gelten für Animoras ohne HD-Zeichnung sowie für
+              OPTIONEN -> BILDER KLASSIK (dann k = 1).
    ============================================================================ */
 'use strict';

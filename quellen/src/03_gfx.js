@@ -47,7 +47,7 @@ const Gfx = {
     Gfx.invalidate();
   },
   // Sprite-Cache leeren (nach Palettenwechsel oder wenn der Editor Grafiken geändert hat).
-  invalidate() { Gfx.cache = {}; Gfx.fontAtlas = null; Gfx.hdIndex = null; },
+  invalidate() { Gfx.cache = {}; Gfx.fontAtlas = null; },
 
   // Liefert ein fertig eingefärbtes Canvas für ein Sprite. mode: '' | 'sil' (dunkle Silhouette) | 'white'
   get(key, flip, mode) {
@@ -82,37 +82,37 @@ const Gfx = {
     Gfx.ctx.drawImage(c, sx, sy, sw, sh, x | 0, y | 0, sw * scale, sh * scale);
   },
   // ----- Farbige Animora-Bilder in 4-facher Auflösung (HD) -----
-  // Sie werden zur Laufzeit aus den 1x-Bildern (Editor-Format '.0123') abgeleitet: zweimal EPX-Glättung, neue dünnere
-  // Aussenkontur, Einfärben mit den vier Farben des Animoras (Monster.colors: hell, Haupt, dunkel, Kontur; ohne Angabe
-  // nach Typ) und Licht von oben links (helle Kante, zwei Schattenstufen). So bleiben alle Bilder im Editor bearbeitbar.
-  // Gfx.mon(key) liefert das HD-Bild (oder das gewöhnliche, wenn es kein Animora-Bild ist bzw. FARBIG aus ist);
+  // Jedes Animora ist in hoher Auflösung neu gezeichnet (Quellen: quellen/hd/mon/<id>.js, gebaut zu PNG in DB.hd).
+  // DB.hd[spriteKey] = { w, h, png } (w/h in Game-Boy-Pixeln, Bild 4x so gross) oder { w, h, base, x, y, png } = Ausschnitt,
+  // der über das Bild "base" gelegt wird (Blinzeln, getroffen). Gfx.loadHD dekodiert alles beim Start (asynchron, wenige ms);
+  // bis dahin und für Animoras ohne HD-Bild wird das klassische 1x-Bild gezeigt. Gfx.mon(key) liefert das passende Bild;
   // Canvas.lw/.lh = Grösse in Game-Boy-Pixeln. Gezeichnet wird mit Gfx.drawC / Gfx.monSpr.
-  TYPE_COLORS: {
-    normal: '#fff4e0 #d8b48a #8a6446 #241810', feuer: '#fff1d6 #f39a3c #b8452a #2a1410', wasser: '#eefaff #7cc6ef #2f6fb5 #0f1c3a', pflanze: '#f2ffd8 #8fd05a #3f8a3a #13240f',
-    elektro: '#fffbe0 #f5d63a #b8862a #2a1e08', gestein: '#f4eee2 #b8a282 #6e5a44 #1e1812', boden: '#fbefdc #c8925a #7a5232 #22160c', flug: '#ffffff #a8d4f2 #5a8ac0 #141c2c',
-    gift: '#f8eaff #b07ad8 #6a3a96 #1c0e28', eis: '#f6ffff #a8e8f4 #4ea0c4 #0e2230', geist: '#f0eaff #9a86d0 #4e3e8a #120c24', psycho: '#fff0f8 #f08ec0 #a8467e #280c1c',
-    kampf: '#fff0e4 #d0704a #8a3424 #220c08', kaefer: '#f4ffd8 #a8d44a #5b8a2a #16200c', drache: '#eefaf4 #5ab8a0 #2e6a7a #0c1a20', plastik: '#ffffff #cfe6f2 #7fa8c4 #1a2530',
-    kaese: '#fffbe4 #f2d060 #c08a30 #2a1c08', buero: '#fafaf4 #c8c4b4 #7c7868 #1c1a16', glitzer: '#fff6fe #f4b8e4 #b874c8 #24102a', stahl: '#f6f8fa #b9bec8 #6a7284 #14161c'
-  },
-  hdIndex: null,
-  monColors(m) {
-    const ok = s => typeof s === 'string' && /^\s*#[0-9a-f]{6}(\s+#[0-9a-f]{6}){3}\s*$/i.test(s);
-    const src = ok(m.colors) ? m.colors : (Gfx.TYPE_COLORS[(m.types || [])[0]] || Gfx.TYPE_COLORS.normal);
-    return src.trim().split(/\s+/).map(h => [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]);
-  },
-  hdColors(key) {
-    if (!Gfx.hdIndex) {
-      Gfx.hdIndex = {};
-      for (const m of DB.monsters || []) { const c = Gfx.monColors(m), sp = m.sprites || {}, hu = m.hurt || {}; for (const k of [sp.front, sp.back, sp.icon, sp.blink, sp.ouch, sp.frontAtk, sp.backAtk, hu.front, hu.back]) if (k && !Gfx.hdIndex[k]) Gfx.hdIndex[k] = c; }
-    }
-    return Gfx.hdIndex[key] || null;
+  hd: {}, hdDone: false,
+  loadHD() {
+    const src = DB.hd || {}, keys = Object.keys(src), hd = {}; Gfx.hdDone = false;
+    const img = u => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+    const canvasOf = (i, m) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); c.lw = m.w; c.lh = m.h; return c; };
+    const p = Promise.all(keys.filter(k => !src[k].base).map(k => img(src[k].png).then(i => { if (i) hd[k] = canvasOf(i, src[k]); })))
+      .then(() => Promise.all(keys.filter(k => src[k].base).map(k => img(src[k].png).then(i => {
+        const b = hd[src[k].base]; if (!i || !b) return;
+        const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.lw = b.lw; c.lh = b.lh;
+        const x = c.getContext('2d'); x.drawImage(b, 0, 0); x.clearRect(src[k].x, src[k].y, i.width, i.height); x.drawImage(i, src[k].x, src[k].y); hd[k] = c;
+      }))))
+      .then(() => { Gfx.hd = hd; Gfx.hdDone = true; Gfx.invalidate(); });
+    return p;
   },
   mon(key, flip, mode) {
-    const cols = Opt.hd !== false && DB.sprites[key] ? Gfx.hdColors(key) : null;
-    if (!cols) { const c = Gfx.get(key, flip, mode); if (!c.lw) { c.lw = c.width; c.lh = c.height; } return c; }
+    const base = Opt.hd !== false ? Gfx.hd[key] : null;
+    if (!base) { const c = Gfx.get(key, flip, mode); if (!c.lw) { c.lw = c.width; c.lh = c.height; } return c; }
+    if (!flip && !mode) return base;
     const ck = 'hd|' + key + '|' + (flip ? 1 : 0) + '|' + (mode || '');
     let c = Gfx.cache[ck];
-    if (!c) c = Gfx.cache[ck] = Gfx.renderHD(DB.sprites[key], cols, flip, mode);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = base.width; c.height = base.height; c.lw = base.lw; c.lh = base.lh;
+      const x = c.getContext('2d'); if (flip) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(base, 0, 0);
+      if (mode) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = Gfx.css[mode === 'sil' ? 3 : 0]; x.fillRect(0, 0, c.width, c.height); }      // dunkle Silhouette / weisser Blitz
+      Gfx.cache[ck] = c;
+    }
     return c;
   },
   dw(c) { return c.lw || c.width; },
@@ -123,65 +123,11 @@ const Gfx = {
     if (w == null) { w = lw; h = lh; }
     if (sx == null) { sx = 0; sy = 0; sw = lw; sh = lh; }
     if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0) return;
-    if (f > 1) { ctx.imageSmoothingEnabled = Gfx.k < f; ctx.imageSmoothingQuality = 'high'; }
+    if (f > 1) { ctx.imageSmoothingEnabled = Gfx.k * w / lw < f; ctx.imageSmoothingQuality = 'high'; }      // verkleinert: weich, sonst Pixel für Pixel
     ctx.drawImage(c, sx * f, sy * f, sw * f, sh * f, x, y, w, h);
     if (f > 1) ctx.imageSmoothingEnabled = false;
   },
   monSpr(key, x, y, flip, mode) { Gfx.drawC(Gfx.mon(key, flip, mode), x | 0, y | 0); },
-  renderHD(s, cols, flip, mode) {
-    const w = Math.max(1, s.w | 0), h = Math.max(1, s.h | 0), px = s.px || [], g = new Int8Array(w * h);
-    for (let y = 0; y < h; y++) { const r = px[y] || ''; for (let x = 0; x < w; x++) { const ch = r.charCodeAt(flip ? w - 1 - x : x) - 48; g[y * w + x] = ch >= 0 && ch <= 3 ? ch : -1; } }
-    const at1 = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? -1 : g[y * w + x];
-    // 1) Aussenkontur entfernen, wo sie eine Fläche umrandet (reine Linien wie Fühler bleiben)
-    const g2 = g.slice();
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (g[y * w + x] !== 3) continue;
-      const a = at1(x - 1, y), b = at1(x + 1, y), c = at1(x, y - 1), d = at1(x, y + 1);
-      if ((a < 0 || b < 0 || c < 0 || d < 0) && ((a >= 0 && a <= 2) || (b >= 0 && b <= 2) || (c >= 0 && c <= 2) || (d >= 0 && d <= 2))) g2[y * w + x] = -1;
-    }
-    // 2) zweimal EPX -> 4-fache Grösse, geglättete Diagonalen
-    const epx = (src, w, h) => {
-      const W = w * 2, o = new Int8Array(W * h * 2), A = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? -1 : src[y * w + x];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const P = A(x, y), a = A(x, y - 1), b = A(x + 1, y), c = A(x - 1, y), d = A(x, y + 1), i = 2 * y * W + 2 * x;
-        o[i] = (c === a && c !== d && a !== b) ? a : P; o[i + 1] = (a === b && a !== c && b !== d) ? b : P;
-        o[i + W] = (d === c && d !== b && c !== a) ? c : P; o[i + W + 1] = (b === d && b !== a && d !== c) ? d : P;
-      }
-      return o;
-    };
-    const W = w * 4, H = h * 4, e = epx(epx(g2, w, h), w * 2, h * 2), E = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : e[y * W + x];
-    // 3) neue Aussenkontur (Radius 2.5 Bildpunkte) -> Wert 4
-    const o = new Int8Array(W * H), R2 = 6.25;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = e[y * W + x]; if (v >= 0) { o[y * W + x] = v; continue; }
-      let near = false; for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= R2 && E(x + dx, y + dy) >= 0) { near = true; break; }
-      o[y * W + x] = near ? 4 : -1;
-    }
-    // 4) Farben mit Licht und Schatten
-    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    const dark = (c, k) => mix(mix(c, [0, 0, 0], k), [40, 40, 90], k * 0.25), light = (c, k) => mix(c, [255, 250, 225], k);
-    const line = dark(cols[3], 0.35), O = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : o[y * W + x];
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.lw = w; cv.lh = h;
-    const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
-    const fixed = mode === 'sil' ? Gfx.pal[3] : mode === 'white' ? Gfx.pal[0] : null;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = o[y * W + x]; if (v < 0) continue;
-      let c;
-      if (fixed) c = fixed;
-      else if (v === 4) c = line;
-      else if (v === 3) c = cols[3];
-      else {
-        c = cols[v];
-        const out = (dx, dy) => O(x + dx, y + dy) !== v;
-        if (out(2, 2) || out(3, 3) || out(0, 3) || out(3, 0)) c = dark(c, v === 2 ? 0.32 : 0.24);
-        else if (out(5, 5) || out(6, 6)) c = dark(c, 0.11);
-        else if (out(-2, -2) || out(-1, -3) || out(-3, -1)) c = light(c, v === 0 ? 0.45 : 0.32);
-      }
-      const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    return cv;
-  },
   rect(x, y, w, h, shade) { if (w <= 0 || h <= 0) return; Gfx.ctx.fillStyle = Gfx.css[shade]; Gfx.ctx.fillRect(x | 0, y | 0, w | 0, h | 0); },
   clear(shade) { Gfx.rect(0, 0, SCREEN_W, SCREEN_H, shade || 0); },
   line(x0, y0, x1, y1, shade) { // Bresenham, pixelgenau

@@ -76,7 +76,6 @@ module.exports = function makeData() {
   // Grosses Spielerbild (Trainerpass): Augen zu
   if (sprites.tr_hero) { const px = sprites.tr_hero.px.slice(), set = (y, xs, ch) => { const r = px[y].split(''); xs.forEach(x => { r[x] = ch; }); px[y] = r.join(''); }; set(12, [15, 16, 23, 24], '0'); set(13, [15, 16, 23, 24], '0'); set(14, [14, 15, 16, 17, 22, 23, 24, 25], '3'); sprites.tr_hero_blink = { w: sprites.tr_hero.w, h: sprites.tr_hero.h, px: px }; }
   // Mimik-Bilder (Blinzeln / getroffen) den Monstern zuordnen, wenn es sie gibt
-  { const F = require('./farben.js'), miss = C.monsters.filter(m => !F[m.id]).map(m => m.id); if (miss.length) { console.error('Farben fehlen für: ' + miss.join(', ')); process.exitCode = 1; } for (const m of C.monsters) if (F[m.id]) m.colors = F[m.id]; }      // Farben der HD-Bilder (data/farben.js)
   for (const m of C.monsters) { const f = m.sprites.front; if (sprites[f + '_blink']) m.sprites.blink = f + '_blink'; if (sprites[f + '_hurt']) m.sprites.ouch = f + '_hurt'; }
   tufts('t_snow', 't_deepsnow', 0, '2', '1'); tufts('t_snow', 't_deepsnow_b', 1, '2', '1'); tufts('t_dirt', 't_drygrass', 0, '3', '2'); tufts('t_dirt', 't_drygrass_b', 1, '3', '2');
   // Grossbuchstaben-Umlaute höher zeichnen (Punkte in Zeile 0, Buchstabe ab Zeile 1), damit sie sich von ä/ö/ü unterscheiden.
@@ -147,8 +146,10 @@ module.exports = function makeData() {
   walk(C.gyms, 'Arenen'); walk(C.quests, 'Quests'); walk(C.shops, 'Shops');
   if (miss.length) throw new Error('Fehlende Referenzen:\n  ' + miss.join('\n  '));
   const meta = Object.assign({}, C.meta, { savedAt: Date.now() });
+  // HD-Bilder (Version 1.5): neu gezeichnete Animoras aus hd/mon/<id>.js
+  const HD = require('../hd/build_hd.js')(C.monsters); console.log('HD-Bilder: ' + HD.done.length + ' von ' + C.monsters.length + ' Animoras');
   return {
     format: 'leinenmeister-project', version: 1, meta, types: C.types, typeChart: C.typeChart, sprites, font: { glyphs }, tiles, prefabs, charsets,
-    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx
+    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx, hd: HD.hd
   };
 };

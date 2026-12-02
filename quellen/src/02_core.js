@@ -90,7 +90,7 @@ const Data = {
     if (!Array.isArray(db.meta.difficulties) || !db.meta.difficulties.length) db.meta.difficulties = U.clone(DEFAULT_DIFFICULTIES);
     db.meta.songs = Object.assign({ title: 'title', wild: 'kampf_wild', trainer: 'kampf_trainer', leader: 'kampf_leiter', victory: 'sieg', evolution: 'evolution' }, db.meta.songs || {});
     for (const t of TABLES) db[t] = Array.isArray(db[t]) ? db[t].filter(e => e && typeof e === 'object') : [];   // defekte Einträge (null) verwerfen
-    db.sprites = db.sprites || {}; db.typeChart = db.typeChart || {};
+    db.sprites = db.sprites || {}; db.typeChart = db.typeChart || {}; db.hd = db.hd && typeof db.hd === 'object' ? db.hd : {};      // hd: hochaufgelöste Animora-Bilder (PNG), siehe Gfx.loadHD
     db.font = db.font || { glyphs: {} };
     for (const m of db.monsters) {
       m.types = m.types || ['normal']; m.base = Object.assign({ hp: 40, atk: 40, def: 40, spc: 40, spd: 40 }, m.base);

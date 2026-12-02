@@ -4,7 +4,8 @@ Aus diesen Dateien werden `Animora-Morgenrot.html` (Spiel), `Animora-Morgenrot-E
 `Animora-Morgenrot-Cheat.html` (Spiel + Cheat-Menü, nur zum Testen) gebaut.
 
 - `src/` – Programmcode in Abschnitten (00 Kopfdokumentation … 13 Hauptprogramm, 20 Editor, 30 Cheats – nur in der Cheat-Datei)
-- `data/farben.js` – die vier Farben jedes Animoras für die farbigen Bilder in 4-facher Auflösung (seit 1.5)
+- `hd/` – die neu gezeichneten, farbigen Animora-Bilder in 4-facher Auflösung (seit 1.5): `hd/mon/<id>.js` je Animora,
+  Malwerkzeug `hd/hdpaint.js`, Anleitung `hd/ANLEITUNG.md`; Vorschau: `cd hd && node render.js <id>` -> `hd/out/<id>.png`
 - `data/content.js`, `data/maps.js` – Spielinhalte und Karten; `data/make_data.js` setzt alles zum Projekt-JSON zusammen,
   `data/animora.js` benennt beim Bauen "Monster" in "Animora(s)" um
 - `art/` – Pixelgrafik und Musik als Module (Zeichen `.0123` je Bildpunkt)
