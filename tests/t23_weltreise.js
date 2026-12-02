@@ -26,7 +26,7 @@ const T0 = Date.now(), ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + 
     return { bad, maps: DB.maps.length, npcs: DB.maps.reduce((s, m) => s + m.npcs.length, 0), towns: DB.maps.filter(m => m.kind === 'outdoor').map(m => m.name) };
   });
   ok(reach.bad.length === 0, 'Auf allen ' + reach.maps + ' Karten sind Übergänge, Personen und Ereignisse erreichbar' + (reach.bad.length ? ': ' + reach.bad.slice(0, 8).join(' | ') : ''));
-  ok(reach.towns.length === 19 && ['TUPPERWIL', 'GRUBENAU', 'KÄSINGEN', 'AMTSHAUSEN', 'NEBELMOOR'].every(t => reach.towns.includes(t)), 'Welt: ' + reach.towns.join(', '));
+  ok(reach.towns.length === 20 && ['TUPPERWIL', 'GRUBENAU', 'KÄSINGEN', 'AMTSHAUSEN', 'NEBELMOOR', 'STURMWALD'].every(t => reach.towns.includes(t)), 'Welt: ' + reach.towns.join(', '));
   ok(reach.npcs >= 110, 'Es gibt deutlich mehr Menschen: ' + reach.npcs + ' Personen (vorher 24)');
   lap('Erreichbarkeit');
   // ---------- Durchlauf ----------

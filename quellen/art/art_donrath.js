@@ -10,88 +10,130 @@ function A(key, rows) { const w = rows[0].length; rows.forEach((r, i) => { if (r
 const NS = { noShade: true };
 const mx = (w, p) => [w - 1 - p[0], p[1]];
 
-// Blitz-Zickzack als dicke helle Linie mit dunkler Kontur
-function bolt(g, pts, w) { L(g, t => { for (let i = 1; i < pts.length; i++) stroke(t, [pts[i - 1], pts[i]], w || 0.75, w || 0.75, '0'); }, NS); }
+// =============================================================================================
+//  Vorderansicht 48x48: Hirsch in Dreiviertelansicht nach links, Kopf erhoben, Schwingen als grosses V nach oben gespreizt,
+//  goldenes Geweih mit Blitzkrone. Licht von oben links. Fell 0 -> 1 -> 2, Kontur 3; Schwingen 2 mit Federkanten 3,
+//  Deckfedern-Schuppen und Kielen in 1, weissen Spitzen; Gold 1 mit Glanz 0 und Schatten 2.
+// =============================================================================================
+const P = (g, pts, c) => pts.forEach(([x, y]) => put(g, x, y, c));
+const inside = (g, x, y) => { const c = at(g, x, y); return c !== '.' && c !== '3'; };
+const tint = (g, pts, from, to) => pts.forEach(([x, y]) => { if (at(g, x, y) === from) put(g, x, y, to); });
+const Y = 2;      // Körper 2 Pixel tiefer: oben Platz für Geweih und Krone
 
-// Ein Flügel aus einzelnen Federn (jede Feder eigene Ebene -> dunkle Trennlinien). side 0 = links, 1 = rechts gespiegelt.
-function wing(g, W, root, feathers, coverts, band) {
-  const m = p => (root.side ? mx(W, p) : p);
-  for (const f of feathers) {
-    L(g, t => {
-      stroke(t, [f.a, f.b, f.c].map(m), f.r0, f.r1, '2');
-      stroke(t, [f.b2 || f.b, f.c].map(m), f.r0 * 0.75, f.r1, '0');       // helle Federspitze
-    }, { sh: 1, hl: 0 });
-  }
-  L(g, t => poly(t, coverts.map(m), '2'), { sh: 1, hl: 1 });
-  if (band) L(g, t => stroke(t, band.map(m), 0.9, 0.7, '1'), { sh: 0, hl: 1 });
-}
-
-// ---------------------------------------------------------------------------------------------
-//  Vorderansicht 48x48 (kind: 'n' normal, 'b' blinzeln, 'h' getroffen)
-// ---------------------------------------------------------------------------------------------
-// Linker Flügel als V nach oben: Vorderkante (Arm) von der Schulter zur Spitze oben links, Hinterkante mit Federzacken.
+// Linker Flügel (der rechte ist gespiegelt): Vorderkante von der Schulter zur Spitze oben links, Hinterkante mit fünf Federzacken.
 const WING = [[25, 23], [20, 17], [14, 11], [8, 6], [3, 2], [1, 1], [1, 5], [0, 9], [2, 10], [1, 14], [3, 15], [3, 19], [6, 19], [7, 23], [11, 22], [12, 26], [16, 24], [18, 28], [23, 27]];
 const TIPS = [[[1, 5], [0, 9], [2, 9.5], [3, 6]], [[1, 11], [1, 14], [3, 15], [4, 11.5]], [[3, 16], [3, 19], [6, 19], [6.5, 16.5]], [[7, 20], [7, 23], [11, 22], [10, 20]], [[12, 23], [12, 26], [16, 24], [15, 22.5]]];
 const SEPS = [[[6, 5], [2.5, 9.5]], [[9, 8], [3.5, 15]], [[12, 11], [6.5, 19]], [[15, 14], [11, 22]], [[18, 17], [16, 24]]];
-function wingL(g, side, dx) {
-  const m = p => (side ? [47 - p[0] + (dx | 0), p[1]] : [p[0] + (dx | 0), p[1]]);
+const QUILLS = [[[5, 5], [2, 8]], [[8, 8], [2, 13]], [[11, 11], [4, 17]], [[14, 14], [8, 21]], [[17, 17], [13, 23]], [[20, 20], [18, 26]]];
+function wing(g, side) {
+  const m = p => (side ? [47 - p[0], p[1]] : [p[0], p[1]]), M = (a, b, c) => { const A = m(a), B = m(b); mark(g, Math.round(A[0]), Math.round(A[1]), Math.round(B[0]), Math.round(B[1]), c); };
   L(g, t => poly(t, WING.map(m), '2'), { sh: 1, hl: 0 });
   for (const tip of TIPS) L(g, t => poly(t, tip.map(m), '0'), { noShade: true, ol: false });
-  for (const [a, b] of SEPS) { const A = m(a), B = m(b); mark(g, A[0], A[1], B[0], B[1], '3'); }
-  // Arm (helle Vorderkante) und Goldband
-  for (const [a, b] of [[[24, 21], [13, 10]], [[13, 10], [4, 3]]]) { const A = m(a), B = m(b); mark(g, A[0], A[1], B[0], B[1], '0'); }
-  for (const [a, b] of [[[22, 22], [14, 15]], [[14, 15], [9, 11]]]) { const A = m(a), B = m(b); mark(g, A[0], A[1], B[0], B[1], '1'); }
+  for (const q of [[1, 8], [2, 14], [4, 18], [9, 22], [14, 24]]) { const Q = m(q); if (at(g, Q[0], Q[1]) === '0') put(g, Q[0], Q[1], '1'); }   // Spitzen unten beschattet
+  if (side) for (const [a, b] of QUILLS.slice(0, 4)) M(a, b, '1');               // Kiele der Handschwingen (nur rechts – links liegt der Kopf davor)
+  for (const [a, b] of SEPS) M(a, b, '3');                                       // Federkanten
+  // Deckfedern: helles Band entlang des Flügelbugs mit gewellter Unterkante. Links liegt der Kopf davor: dort bleibt der
+  // Flügel dunkel, damit sich der weisse Kopf klar abhebt (nur die äussere Hälfte bekommt das Band).
+  if (!side) { L(g, t => poly(t, [[12, 9.6], [4, 2.4], [2, 1.2], [5, 5.6], [8, 8.4], [11, 11.4], [13, 12.4]], '1'), { noShade: true, ol: false }); for (const q of [[5, 6], [8, 9], [11, 12]]) { put(g, q[0], q[1], '3'); if (inside(g, q[0] + 1, q[1] - 1)) put(g, q[0] + 1, q[1] - 1, '2'); } M([13, 10], [4, 3], '0'); return; }
+  L(g, t => poly(t, [[25, 22], [14, 11], [4, 2.4], [2, 1.2], [5, 5.6], [8, 8.4], [11, 11.4], [14, 14.4], [17, 17.4], [20, 20.4], [23, 23.4]].map(m), '1'), { noShade: true, ol: false });
+  for (const q of [[5, 6], [8, 9], [11, 12], [14, 15], [17, 18], [20, 21]]) { const Q = m(q); put(g, Q[0], Q[1], '3'); const R = m([q[0] + 1, q[1] - 1]); if (inside(g, R[0], R[1])) put(g, R[0], R[1], '2'); }
+  // Flügelbug: helle Vorderkante
+  M([24, 21], [13, 10], '0'); M([13, 10], [4, 3], '0');
 }
 
 function face(g, kind) {
-  const Y = 2;
-  if (kind === 'n') { patch(g, 15, 10 + Y, ['333', '301', '333']); put(g, 18, 11 + Y, '1'); }           // goldenes Auge mit Lichtpunkt
-  else if (kind === 'b') { patch(g, 15, 11 + Y, ['3333']); }
-  else { patch(g, 15, 9 + Y, ['3  ', ' 33', '3  ']); }
-  patch(g, 7, 10 + Y, ['33', '33']);                                                                     // Nase
-  if (kind === 'h') { patch(g, 9, 13 + Y, ['3333', ' 33 ']); patch(g, 26, 8, [' 3 ', '303', '303', ' 3 ']); }   // Maul auf, Schweisstropfen
-  put(g, 19, 9 + Y, '1'); put(g, 20, 9 + Y, '1');                                                       // goldenes Stirnzeichen
+  if (kind === 'n') {
+    P(g, [[14, 11 + Y], [15, 11 + Y], [16, 11 + Y], [17, 11 + Y]], '3');                                  // Oberlid
+    P(g, [[14, 12 + Y], [17, 12 + Y]], '3'); put(g, 15, 12 + Y, '0'); put(g, 16, 12 + Y, '1');             // Lichtpunkt, goldene Iris
+    P(g, [[15, 13 + Y], [16, 13 + Y]], '3'); put(g, 13, 11 + Y, '3');                                      // Unterlid, Wimper vorn
+  } else if (kind === 'b') {
+    P(g, [[13, 12 + Y], [14, 12 + Y], [15, 13 + Y], [16, 13 + Y], [17, 12 + Y]], '3');
+  } else {
+    P(g, [[14, 11 + Y], [15, 12 + Y], [16, 13 + Y], [16, 11 + Y], [14, 13 + Y]], '3');                      // zusammengekniffen
+  }
+  P(g, [[7, 10 + Y], [8, 10 + Y], [7, 11 + Y]], '3'); put(g, 8, 11 + Y, '2');                               // Nase mit Nüster
+  if (kind === 'h') { P(g, [[9, 13 + Y], [10, 13 + Y], [11, 13 + Y], [10, 14 + Y]], '3'); put(g, 10, 13 + Y, '2'); }   // Maul auf
+  else P(g, [[9, 13 + Y], [10, 13 + Y], [11, 13 + Y]], '1');                                                  // Maullinie
+}
+
+// Geweih: zwei goldene Stangen wie eine Lyra, je eine Sprosse; dazwischen auf dem Kopf die KRONE AUS BLITZEN:
+// drei gezackte Blitzspitzen auf einem Stirnreif, umgeben von Funken. Von Hand gesetzt (keine Kontur-Gitter).
+const CROWN = [
+  ' 3   3   3 ',
+  '303 303 303',
+  '3003300 3003'.slice(0, 11),
+  '30033003003',
+  '30000000003',
+  '31010101013',
+  '33333333333'
+];
+const CROWN_HURT = [
+  '           ',
+  ' 3       3 ',
+  '303     303',
+  '30033 33003',
+  '30000000003',
+  '31010101013',
+  '33333333333'
+];
+function antlers(g, kind) {
+  L(g, t => {
+    P(t, [[14, 10], [13, 9], [12, 8], [11, 7], [10, 6], [9, 5], [9, 4], [8, 3], [8, 2], [13, 10], [12, 9], [11, 8], [10, 7]], '1');      // ferne Stange (links)
+    P(t, [[10, 5], [11, 4], [11, 3], [11, 2]], '1');                                                                                      // ... Sprosse
+    P(t, [[20, 10], [21, 9], [22, 8], [23, 7], [24, 6], [25, 5], [25, 4], [26, 3], [26, 2], [21, 10], [22, 9], [23, 8], [24, 7]], '1');  // nahe Stange (rechts)
+    P(t, [[24, 5], [23, 4], [23, 3], [23, 2]], '1');
+  }, { noShade: true });
+  P(g, [[12, 8], [10, 6], [22, 8], [24, 6], [8, 3], [26, 3]], '0'); P(g, [[14, 10], [20, 10], [11, 7], [23, 7]], '2');    // Glanz / Schatten
+  // Krone (11 breit) mittig auf dem Kopf, x 12..22, y 3..9
+  const rows = kind === 'h' ? CROWN_HURT : CROWN;
+  rows.forEach((r, dy) => { for (let dx = 0; dx < r.length; dx++) if (r[dx] !== ' ') put(g, 12 + dx, 3 + dy, r[dx]); });
+  // Blitz-Funken über den Zacken und an den Geweihspitzen
+  if (kind !== 'h') {
+    for (const [x, y] of [[13, 1], [17, 0], [21, 1]]) { put(g, x, y, '0'); P(g, [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => b >= 0 && at(g, a, b) === '.'), '3'); }
+    for (const [x, y] of [[7, 0], [27, 0]]) { put(g, x, y, '0'); P(g, [[x - 1, y], [x + 1, y], [x, y + 1]].filter(([a, b]) => at(g, a, b) === '.'), '3'); }
+  }
 }
 
 function front(kind) {
   return g => {
-    const Y = 2;      // Körper 2 Pixel tiefer: oben Platz für Geweih und Blitzkrone
-    wingL(g, 0, 0); wingL(g, 1, 0);
-    // Schweif
-    L(g, t => poly(t, [[36, 29 + Y], [41, 28 + Y], [44, 31 + Y], [43, 34 + Y], [45, 37 + Y], [40, 36 + Y], [37, 33 + Y]], '0'), { sh: 1, hl: 0 });
-    mark(g, 40, 31 + Y, 43, 34 + Y, '1');
-    // hintere (ferne) Beine
-    L(g, t => stroke(t, [[35, 33 + Y], [37.5, 39], [36, 44]], 1.5, 1.0, '1'), { sh: 1, hl: 0 });
-    L(g, t => stroke(t, [[21, 33 + Y], [19.5, 40], [19, 44]], 1.4, 1.0, '1'), { sh: 1, hl: 0 });
-    // Rumpf
-    L(g, t => ell(t, 28, 30.5 + Y, 9.5, 5, '0'), { sh: 2, hl: 1 });
-    // vordere (nahe) Beine
-    L(g, t => stroke(t, [[24, 33 + Y], [24, 40], [23.5, 44]], 1.6, 1.0, '0'), { sh: 1, hl: 0 });
-    L(g, t => stroke(t, [[33, 33 + Y], [34.5, 39.5], [33.5, 44]], 1.7, 1.0, '0'), { sh: 1, hl: 0 });
-    for (const [x, c] of [[18, '2'], [22, '3'], [32, '3'], [35, '2']]) patch(g, x, 44, ['111', c + c + c, c + c + c]);
-    // Hals (schräg nach oben links) mit Brustmähne
-    L(g, t => { stroke(t, [[24, 27 + Y], [21, 20 + Y], [18, 14 + Y]], 3.0, 2.4, '0'); poly(t, [[19, 27 + Y], [19, 22 + Y], [21, 24 + Y], [22, 20 + Y], [24, 23 + Y], [26, 21 + Y], [28, 27 + Y], [25, 31 + Y], [21, 30 + Y]], '0'); }, { sh: 1, hl: 0 });
-    mark(g, 21, 25 + Y, 22, 28 + Y, '1'); mark(g, 25, 24 + Y, 25, 28 + Y, '1');
-    // Goldzeichnung an der Flanke
-    mark(g, 29, 27 + Y, 33, 27 + Y, '1'); mark(g, 33, 27 + Y, 35, 30 + Y, '1'); mark(g, 30, 30 + Y, 32, 32 + Y, '1');
-    // Kopf, nach oben links gereckt (liegt vor dem dunklen linken Flügel)
-    L(g, t => { ell(t, 17.5, 11.5 + Y, 4.8, 3.6, '0'); poly(t, [[15, 9 + Y], [8.5, 9.5 + Y], [7.5, 11.5 + Y], [9, 13 + Y], [13, 14 + Y], [16, 14.5 + Y]], '0'); }, { sh: 1, hl: 0 });
-    mark(g, 10, 13 + Y, 14, 13 + Y, '1');                                     // Kinnlinie
-    L(g, t => poly(t, [[20, 10 + Y], [25, 7.5 + Y], [23, 11.5 + Y]], '0'), { sh: 1, hl: 0 });   // Ohr
-    put(g, 23, 9 + Y, '2'); put(g, 22, 10 + Y, '2');
-    // Geweih und Blitzkrone pixelgenau, in EINER Ebene (gemeinsame Kontur, keine Gitter aus Umrisslinien):
-    // zwei goldene Stangen mit je einer Sprosse; die Sprossen tragen die weisse Zickzack-Krone von Spitze zu Spitze.
+    const B = 0;        // Körperlage (Rumpf etwas höher -> lange, schlanke Hirschbeine)
+    wing(g, 0); wing(g, 1);
+    // --- Schweif: wehende, gefiederte Quaste ---
+    L(g, t => poly(t, [[36, 27 + B], [40, 25 + B], [43, 26 + B], [42, 28 + B], [45, 30 + B], [42, 31 + B], [44.5, 34.5 + B], [40, 33 + B], [37, 31 + B]], '0'), { sh: 1, hl: 0 });
+    mark(g, 39, 28 + B, 42, 29 + B, '1'); mark(g, 39, 30 + B, 42, 33 + B, '1');
+    // --- ferne Beine (eine Stufe dunkler) ---
+    L(g, t => stroke(t, [[35, 32], [37.4, 38], [36.4, 43.6]], 1.05, 0.8, '1'), { sh: 1, hl: 0 });
+    L(g, t => stroke(t, [[21.5, 32], [20.8, 38], [20.2, 43.6]], 1.0, 0.8, '1'), { sh: 1, hl: 0 });
+    // --- Rumpf ---
+    L(g, t => ell(t, 28, 29.5 + B, 9.5, 4.8, '0'), { sh: 2, hl: 1 });
+    for (let x = 19; x <= 38; x++) { tint(g, [[x, 32 + B], [x, 33 + B]], '0', '1'); tint(g, [[x, 33 + B]], '1', '2'); }     // Bauch im Schatten
+    // --- nahe Beine: schlank, mit Knie und Sprunggelenk ---
+    L(g, t => stroke(t, [[24.4, 31], [24.8, 37], [24, 43.6]], 1.2, 0.8, '0'), { sh: 1, hl: 0 });
+    L(g, t => { stroke(t, [[32.6, 30], [34.8, 35.6], [34.4, 38.6], [33.6, 43.6]], 1.3, 0.8, '0'); }, { sh: 1, hl: 0 });
+    // Hufe: schwarz, goldener Kronrand, Glanzpunkt
+    for (const [x, far] of [[19, true], [23, false], [32.6, false], [35.6, true]]) {
+      const X = Math.round(x);
+      P(g, [[X, 43], [X + 1, 43], [X + 2, 43]], '1'); P(g, [[X, 44], [X + 1, 44], [X + 2, 44], [X, 45], [X + 1, 45], [X + 2, 45]], far ? '2' : '3'); put(g, X, 44, far ? '1' : '2');
+      P(g, [[X - 1, 43], [X - 1, 44], [X - 1, 45], [X + 3, 43], [X + 3, 44], [X + 3, 45], [X, 46], [X + 1, 46], [X + 2, 46]], '3');
+    }
+    // --- Hals mit Brustmähne ---
     L(g, t => {
-      const P = (pts, c) => pts.forEach(([x, y]) => put(t, x, y, c));
-      P([[15, 10], [14, 9], [13, 8], [12, 7], [11, 6], [10, 5], [9, 5], [15, 9], [14, 8], [13, 7], [14, 6], [14, 5]], '1');
-      P([[19, 10], [20, 9], [21, 8], [22, 7], [23, 6], [24, 5], [25, 5], [19, 9], [20, 8], [21, 7], [20, 6], [20, 5]], '1');
-      // Zickzack-Krone, 2 Pixel dick: Spitzen bei x = 11, 17, 23, Täler auf den Sprossen (x = 14, 20), Enden auf den Stangen
-      const K = [[9, 3], [11, 0], [14, 3], [17, 0], [20, 3], [23, 0], [25, 3]], yAt = x => { for (let k = 1; k < K.length; k++) if (x <= K[k][0]) { const [x0, y0] = K[k - 1], [x1, y1] = K[k]; return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 3; };
-      const on = x => kind !== 'h' || x <= 14 || x >= 20;        // getroffen: die Krone flackert und reisst in der Mitte ab
-      for (let x = 9; x <= 25; x++) { if (!on(x)) continue; const a = yAt(x), b = x < 25 ? yAt(x + 1) : a; for (let y = Math.min(a, b); y <= Math.max(a, b) + 1; y++) put(t, x, y, '0'); }
-    }, NS);
-    put(g, 13, 8, '0'); put(g, 21, 8, '0');                    // Glanz auf dem Gold
+      stroke(t, [[24, 26], [21, 20 + Y], [18, 14 + Y]], 3.0, 2.4, '0');
+      poly(t, [[20, 20 + Y], [17.5, 22 + Y], [18.5, 23.5 + Y], [16, 25.5 + Y], [18, 26.5 + Y], [16.6, 29 + Y], [19.4, 29.2 + Y], [19, 31.6 + Y], [22, 30.5 + Y], [25, 31], [27, 27], [25, 21 + Y]], '0');
+    }, { sh: 1, hl: 0 });
+    mark(g, 18, 23 + Y, 20, 25 + Y, '1'); mark(g, 17, 27 + Y, 20, 28 + Y, '1'); mark(g, 19, 30 + Y, 22, 30 + Y, '1'); mark(g, 22, 23 + Y, 23, 27 + Y, '1');
+    // --- goldene Blitz-Zeichnung auf Schulter und Schenkel ---
+    const zig = pts => { for (let k = 1; k < pts.length; k++) { mark(g, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1], '1'); mark(g, pts[k - 1][0], pts[k - 1][1] + 1, pts[k][0], pts[k][1] + 1, '2'); } for (let k = 1; k < pts.length; k++) mark(g, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1], '1'); put(g, pts[0][0], pts[0][1], '0'); };
+    zig([[26, 25 + B], [28, 26 + B], [27, 28 + B], [29, 29 + B]]); zig([[33, 26 + B], [35, 27 + B], [34, 29 + B], [36, 30 + B]]);
+    // --- Kopf, nach oben links gereckt (vor dem dunklen Flügel) ---
+    L(g, t => { ell(t, 17.5, 11.5 + Y, 4.8, 3.6, '0'); poly(t, [[15, 9 + Y], [8.5, 9.5 + Y], [7.5, 11.5 + Y], [9, 13 + Y], [13, 14 + Y], [16, 14.5 + Y]], '0'); }, { sh: 1, hl: 0 });
+    tint(g, [[11, 14 + Y], [12, 14 + Y], [13, 14 + Y], [14, 14 + Y], [15, 14 + Y], [16, 15 + Y], [17, 15 + Y], [18, 15 + Y], [19, 14 + Y], [20, 14 + Y]], '0', '1');   // Kinn im Schatten
+    // Ohr mit dunkler Innenseite
+    L(g, t => poly(t, [[20, 10 + Y], [25, 7.5 + Y], [23, 11.5 + Y]], '0'), { sh: 1, hl: 0 });
+    P(g, [[23, 9 + Y], [22, 10 + Y], [24, 8 + Y]], '2'); put(g, 21, 10 + Y, '1');
+    antlers(g, kind);
     face(g, kind);
+    if (kind === 'h') { P(g, [[29, 6], [29, 7], [28, 8], [30, 8], [29, 9]], '3'); put(g, 29, 8, '0'); }     // Schweisstropfen
   };
 }
 S('mon_donrath_front', 48, 48, front('n'));
@@ -106,30 +148,37 @@ const WB_TIPS = [[[1, 5], [0, 8], [2, 8.5], [3, 5.5]], [[1, 10], [1, 12], [3, 13
 const WB_SEPS = [[[5, 5], [2.5, 9]], [[7, 8], [3.5, 13]], [[9, 11], [6.5, 16]], [[11, 14], [10, 19]]];
 S('mon_donrath_back', 32, 32, g => {
   for (const side of [0, 1]) {
-    const m = p => (side ? [31 - p[0], p[1]] : p);
+    const m = p => (side ? [31 - p[0], p[1]] : p), M = (a, b, c) => { const A = m(a), B = m(b); mark(g, Math.round(A[0]), Math.round(A[1]), Math.round(B[0]), Math.round(B[1]), c); };
     L(g, t => poly(t, WB.map(m), '2'), { sh: 1, hl: 0 });
     for (const tip of WB_TIPS) L(g, t => poly(t, tip.map(m), '0'), { noShade: true, ol: false });
-    for (const [a, b] of WB_SEPS) { const A = m(a), B = m(b); mark(g, A[0], A[1], B[0], B[1], '3'); }
-    { const A = m([13, 18]), B = m([3, 3]); mark(g, A[0], A[1], B[0], B[1], '0'); }
-    { const A = m([12, 19]), B = m([7, 12]); mark(g, A[0], A[1], B[0], B[1], '1'); }
+    for (const [a, b] of WB_SEPS) M(a, b, '3');
+    // Deckfedern-Band mit gewellter Kante und heller Flügelbug
+    L(g, t => poly(t, [[14, 18.5], [3, 2.6], [1.6, 1.4], [4, 5.4], [6, 7.6], [8, 10.4], [10, 12.6], [12, 15.4], [14, 17.6]].map(m), '1'), { noShade: true, ol: false });
+    for (const q of [[4, 6], [6, 8], [8, 11], [10, 13], [12, 16]]) { const Q = m(q); put(g, Q[0], Q[1], '3'); }
+    M([13, 18], [3, 3], '0');
   }
-  // Hinterbeine und Rumpf von hinten
-  L(g, t => { stroke(t, [[11, 26], [10.5, 31]], 1.4, 1.1, '1'); stroke(t, [[21, 26], [21.5, 31]], 1.4, 1.1, '1'); }, { sh: 1, hl: 0 });
-  L(g, t => ell(t, 16, 24.5, 7.5, 5, '0'), { sh: 2, hl: 1 });
-  mark(g, 12, 21, 14, 23, '1'); mark(g, 20, 21, 18, 23, '1');                       // Goldzeichnung auf dem Rücken
-  L(g, t => ell(t, 16, 27.5, 2.6, 2.4, '0'), { sh: 1, hl: 0 });                    // Stummelschweif
-  // Hals und Hinterkopf
-  L(g, t => { stroke(t, [[16, 21], [16.5, 15], [17, 11]], 2.8, 2.4, '0'); }, { sh: 1, hl: 0 });
-  L(g, t => { ell(t, 17, 9.5, 3.6, 3, '0'); poly(t, [[13.5, 9], [10, 7], [12.5, 10.5]], '0'); poly(t, [[20.5, 9], [24, 7], [21.5, 10.5]], '0'); }, { sh: 1, hl: 0 });
-  put(g, 12, 8, '2'); put(g, 22, 8, '2');
-  // Geweih und Blitzkrone (eine Ebene)
+  // Hinterbeine, schlank, mit Hufen
+  L(g, t => { stroke(t, [[12, 25], [11.6, 29.4]], 1.05, 0.85, '0'); stroke(t, [[20, 25], [20.4, 29.4]], 1.05, 0.85, '0'); }, { sh: 1, hl: 0 });
+  for (const x of [10, 19]) { P(g, [[x, 29], [x + 1, 29], [x + 2, 29]], '1'); P(g, [[x, 30], [x + 1, 30], [x + 2, 30]], '3'); put(g, x, 30, '2'); P(g, [[x - 1, 29], [x - 1, 30], [x + 3, 29], [x + 3, 30], [x, 31], [x + 1, 31], [x + 2, 31]], '3'); }
+  // Rumpf von hinten mit Bauchschatten und goldener Blitz-Zeichnung auf dem Rücken
+  L(g, t => ell(t, 16, 22.5, 7, 4.6, '0'), { sh: 1, hl: 0 });
+  for (let x = 10; x <= 22; x++) tint(g, [[x, 26]], '0', '1');
+  P(g, [[11, 20], [12, 21], [11, 22], [12, 23]], '1'); P(g, [[20, 20], [19, 21], [20, 22], [19, 23]], '1'); put(g, 11, 20, '0'); put(g, 20, 20, '0');
+  // Stummelschweif, buschig
+  L(g, t => ell(t, 16, 24.5, 2.4, 2.2, '0'), { sh: 1, hl: 0 }); put(g, 16, 25, '1');
+  // Hals und Hinterkopf mit Mähne
+  L(g, t => stroke(t, [[16, 20], [16, 15], [16, 11]], 2.9, 2.5, '0'), { sh: 1, hl: 0 });
+  mark(g, 17, 13, 17, 18, '1');
+  L(g, t => { ell(t, 16, 9.5, 3.6, 3, '0'); poly(t, [[12.6, 9], [8.6, 6.6], [11.6, 10.6]], '0'); poly(t, [[19.4, 9], [23.4, 6.6], [20.4, 10.6]], '0'); }, { sh: 1, hl: 0 });
+  P(g, [[10, 7], [11, 8], [21, 7], [20, 8]], '2');
+  // Geweih (Lyra) und Krone von hinten
   L(g, t => {
-    const P = (pts, c) => pts.forEach(([x, y]) => put(t, x, y, c));
-    P([[15, 7], [14, 6], [13, 5], [12, 4], [11, 4], [14, 5], [14, 4]], '1');
-    P([[19, 7], [20, 6], [21, 5], [22, 4], [23, 4], [20, 5], [20, 4]], '1');
-    const K = [[11, 2], [12.5, 0], [14, 2], [17, 0], [20, 2], [21.5, 0], [23, 2]], yAt = x => { for (let k = 1; k < K.length; k++) if (x <= K[k][0]) { const [x0, y0] = K[k - 1], [x1, y1] = K[k]; return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 2; };
-    for (let x = 11; x <= 23; x++) { const a = yAt(x), b = x < 23 ? yAt(x + 1) : a; for (let y = Math.min(a, b); y <= Math.max(a, b) + 1; y++) put(t, x, y, '0'); }
-  }, NS);
+    P(t, [[14, 7], [13, 6], [12, 5], [11, 4], [11, 3], [10, 2], [10, 1], [12, 4], [12, 3]], '1');
+    P(t, [[17, 7], [18, 6], [19, 5], [20, 4], [20, 3], [21, 2], [21, 1], [19, 4], [19, 3]], '1');
+  }, { noShade: true });
+  P(g, [[12, 5], [19, 5]], '0');
+  [' 3 3 3 ', '3030303', '3000003', '3101013', '3333333'].forEach((r, dy) => { for (let dx = 0; dx < r.length; dx++) if (r[dx] !== ' ') put(g, 12 + dx, 2 + dy, r[dx]); });
+  for (const [x, y] of [[13, 0], [17, 0]]) { put(g, x, y, '0'); for (const [a, b] of [[x - 1, y], [x + 1, y], [x, y + 1]]) if (at(g, a, b) === '.') put(g, a, b, '3'); }
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -137,39 +186,39 @@ S('mon_donrath_back', 32, 32, g => {
 // ---------------------------------------------------------------------------------------------
 S('mon_donrath_icon', 16, 16, g => {
   const M = p => [15 - p[0], p[1]];
-  for (const m of [p => p, M]) L(g, t => poly(t, [[5, 9], [2, 4], [0, 5], [0, 10], [2, 13], [5, 12]].map(m), '2'), { sh: 1, hl: 0 });       // Schwingen
-  for (const m of [p => p, M]) { const a = m([1, 7]), b = m([1, 11]); mark(g, a[0], a[1], b[0], b[1], '0'); }                            // helle Federspitzen
-  for (const m of [p => p, M]) L(g, t => poly(t, [[5.5, 8], [2.5, 7], [4.5, 10]].map(m), '0'), { sh: 1, hl: 0 });                          // Ohren
-  L(g, t => { ell(t, 7.5, 9.5, 3.2, 2.8, '0'); poly(t, [[5.5, 11], [9.5, 11], [8.5, 14.5], [6.5, 14.5]], '0'); }, { sh: 1, hl: 0 });       // Kopf
+  for (const m of [p => p, M]) L(g, t => poly(t, [[4, 11], [0.5, 8.5], [0, 13], [2, 15], [5, 14]].map(m), '2'), { sh: 0, hl: 0 });           // Schwingen hinter dem Kopf
+  for (const m of [p => p, M]) { const a = m([1, 10]), b = m([1, 13]); mark(g, a[0], a[1], b[0], b[1], '0'); }                               // helle Federspitzen
+  for (const m of [p => p, M]) L(g, t => poly(t, [[5.5, 7.5], [1.5, 6], [3, 8.5], [5, 9.5]].map(m), '0'), { sh: 1, hl: 0 });                // Ohren
+  L(g, t => { ell(t, 7.5, 10, 3.4, 3.2, '0'); poly(t, [[5.4, 11], [9.6, 11], [9, 14.6], [6, 14.6]], '0'); }, { sh: 1, hl: 0 });           // Kopf
+  // Geweih und Krone mit drei Blitz-Zacken (eine Ebene, gemeinsame Kontur)
   L(g, t => {
     const P = (pts, c) => pts.forEach(([x, y]) => put(t, x, y, c));
-    P([[6, 6], [5, 5], [4, 4], [4, 3], [9, 6], [10, 5], [11, 4], [11, 3]], '1');
-    const K = [[3, 2], [5, 0], [7.5, 2], [10, 0], [12, 2]], yAt = x => { for (let k = 1; k < K.length; k++) if (x <= K[k][0]) { const [x0, y0] = K[k - 1], [x1, y1] = K[k]; return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 2; };
-    for (let x = 3; x <= 12; x++) { const a = yAt(x), b = x < 12 ? yAt(x + 1) : a; for (let y = Math.min(a, b); y <= Math.max(a, b); y++) put(t, x, y, '0'); }
+    P([[6, 6], [5, 5], [5, 4], [9, 6], [10, 5], [10, 4]], '1');
+    P([[4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [4, 2], [4, 1], [7, 2], [8, 2], [7, 1], [8, 1], [7, 0], [11, 2], [11, 1]], '0');
   }, NS);
-  put(g, 6, 9, '3'); put(g, 9, 9, '3'); put(g, 7, 14, '3'); put(g, 8, 14, '3'); put(g, 7, 8, '1'); put(g, 8, 8, '1');
+  put(g, 6, 10, '3'); put(g, 9, 10, '3'); put(g, 7, 14, '3'); put(g, 8, 14, '3'); put(g, 7, 8, '1'); put(g, 8, 8, '1');
 });
 
 // ---------------------------------------------------------------------------------------------
 //  Kacheln des Sturmwalds (16x16): moosige Steinplatten (Boden), Säulenstumpf und Ruinenmauer (Objekte, Hintergrund durchsichtig)
 // ---------------------------------------------------------------------------------------------
-A('t_flagstone', [
-  '0000000200000000',
-  '0100000200000010',
-  '0000000200000000',
-  '0000000200010000',
-  '0000010200000000',
-  '0000000200000000',
-  '1000000200000001',
-  '2222222222222222',
-  '0002000000000200',
-  '0002000000000200',
-  '0002001000000200',
-  '0102000000000200',
-  '0002000000010201',
-  '0002000000000200',
-  '0002000100000200',
-  '2222222222222222'
+A('t_flagstone', [            // alte, unregelmässig verlegte Steinplatten mit Moos in den Fugen
+  '2000000200000000',
+  '2000000200000100',
+  '2001000200000000',
+  '2000000200000000',
+  '2000000211111111',
+  '2111111222222122',
+  '2222122200000002',
+  '0000000200000002',
+  '0010000200100002',
+  '0000000200000002',
+  '0000000200000002',
+  '1111111211111112',
+  '2212222222222222',
+  '2000000000200000',
+  '2000100000200000',
+  '2111111111211111'
 ]);
 A('t_ruin_col', [
   '................',
