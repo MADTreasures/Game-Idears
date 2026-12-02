@@ -19,20 +19,24 @@ const STYLES = {
 };
 const front = (s, st) => 'Original creature design for a cute monster-collecting RPG. ' + s + ' ' + st + ' Three-quarter view, facing left, full body, centered; the creature fills most of the image and nothing is cut off. Plain white background, no text, no border, no ground shadow, only this one creature. Square image (1:1).';
 const back = (s, st) => 'Back view of an original creature for a cute monster-collecting RPG. This is how the creature looks from the front: ' + s + ' Now show exactly this creature from behind and slightly above, as if standing right behind it: its back, the back of its head, its ears or horns, tail and wings are visible; eyes and mouth are hidden. Same colors and proportions. ' + st + ' Full body, centered, nothing cut off. Plain white background, no text, no border, no ground shadow. Square image (1:1).';
-module.exports = { data, STYLES, front, back };
+// Blinzeln und Getroffen: als Bearbeitung der fertigen Vorderansicht, damit sich nur das Gesicht ändert
+const edit = (what, s, st) => 'Edit of the front view image of this creature (use the finished front view as the reference image): change ONLY ' + what + ' Everything else stays exactly the same: same pose, same position and size in the frame, same colors, same details, same plain white background. The creature: ' + s + ' ' + st + ' Three-quarter view facing left, full body, no text. Square image (1:1).';
+const blink = (s, st) => edit('the eyes: they are gently closed, as in the middle of a blink (closed eyelids drawn as soft curved lines). If the creature\'s eyes are hidden, keep the image unchanged.', s, st);
+const ouch = (s, st) => edit('the facial expression: it has just been hit, eyes squeezed shut in pain (like > <), mouth open in a grimace, a small sweat drop next to its head.', s, st);
+module.exports = { data, STYLES, front, back, blink, ouch };
 if (require.main === module) {
   const tpl = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
-  const fnSrc = 'const STYLES = ' + JSON.stringify(STYLES) + ';\nconst front = ' + front.toString() + ';\nconst back = ' + back.toString() + ';';
+  const fnSrc = 'const STYLES = ' + JSON.stringify(STYLES) + ';\nconst front = ' + front.toString() + ';\nconst back = ' + back.toString() + ';\nconst edit = ' + edit.toString() + ';\nconst blink = ' + blink.toString() + ';\nconst ouch = ' + ouch.toString() + ';\nconst PROMPTS = { front, back, blink, ouch };';
   const page = tpl.replace('/*DATA*/', 'const DATA = ' + JSON.stringify(data) + ';\n' + fnSrc);
   fs.writeFileSync(path.join(__dirname, 'animora-bildprompts.html'), page);      // fürs Artifact (Gerüst kommt beim Veröffentlichen dazu)
   // Eigenständige Datei zum Herunterladen: vollständiges HTML-Dokument
   fs.writeFileSync(path.join(__dirname, 'Animora-Bildprompts.html'), '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<style>html{color-scheme:light}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n</head>\n<body>\n' + page + '\n</body>\n</html>\n');
   // Markdown fürs Repo (Stil Pixel-Art)
   const md = ['# Animora – Bildprompts für einen Bildgenerator', '',
-    'Je Animora zwei Prompts (englisch): **Vorderansicht** (schaut nach links, Dreiviertelansicht) und **Rückansicht** (das eigene Animora im Kampf).',
+    'Je Animora vier Prompts (englisch): **Vorderansicht** (schaut nach links, Dreiviertelansicht), **Rückansicht** (das eigene Animora im Kampf) sowie freiwillig **Blinzeln** und **Getroffen** (als Bearbeitung der fertigen Vorderansicht).',
     'Stil hier: Pixel-Art. Für gezeichneten Stil den Satz "Style: …" ersetzen durch:', '', '> ' + STYLES.illu, '',
-    'Technik: quadratisch, weisser Hintergrund, ganze Figur, nichts abgeschnitten, kein Text. Dateien benennen als `001-glutwelp-vorne.png` / `001-glutwelp-hinten.png`.', ''];
-  for (const d of data) md.push('## Nr. ' + String(d.no).padStart(3, '0') + ' ' + d.name + ' (' + d.kind + ', ' + d.types.join('/') + ')' + (d.evo ? ' – ' + d.evo : ''), '', '**Vorne:**', '', '```', front(d.s, STYLES.pixel), '```', '', '**Hinten:**', '', '```', back(d.s, STYLES.pixel), '```', '');
+    'Technik: quadratisch, weisser Hintergrund, ganze Figur, nichts abgeschnitten, kein Text. Dateien benennen als `001-glutwelp-vorne.png`, `-hinten`, `-blinzeln`, `-getroffen`.', ''];
+  for (const d of data) md.push('## Nr. ' + String(d.no).padStart(3, '0') + ' ' + d.name + ' (' + d.kind + ', ' + d.types.join('/') + ')' + (d.evo ? ' – ' + d.evo : ''), '', '**Vorne:**', '', '```', front(d.s, STYLES.pixel), '```', '', '**Hinten:**', '', '```', back(d.s, STYLES.pixel), '```', '', '**Blinzeln (freiwillig):**', '', '```', blink(d.s, STYLES.pixel), '```', '', '**Getroffen (freiwillig):**', '', '```', ouch(d.s, STYLES.pixel), '```', '');
   fs.writeFileSync(path.join(__dirname, 'BILDPROMPTS.md'), md.join('\n'));
   console.log('ok', data.length, Math.round(fs.statSync(path.join(__dirname, 'animora-bildprompts.html')).size / 1024) + ' KB');
 }
