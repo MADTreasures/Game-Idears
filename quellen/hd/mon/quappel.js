@@ -42,7 +42,10 @@ module.exports = {
     P.begin(foot).ell(36, 110, 11, 7).end(); P.begin(foot).ell(84, 110, 11, 7).end();
     for (const side of [0, 1]) for (const g of [[[30, 50], [16, 36], [8, 28]], [[26, 62], [12, 60], [4, 58]], [[30, 74], [16, 82], [8, 90]]]) frond(P, g.map(p => side ? [128 - p[0], p[1]] : p), gill, gillTip, 0.85);
     const body = P.begin(skin).ell(64, 72, 38, 36).end();
-    P.onPiece(body, () => { for (const [x, y, r] of [[64, 44, 4], [78, 52, 3], [50, 50, 3], [86, 70, 2.5], [44, 66, 2.5], [64, 60, 2]]) P.dEll(x, y, r, r * 0.8, '#bfe6ff'); });
-    P.dStroke([[64, 40], [64, 100]], 0.7, 0.5, '#3a8acc');
+    P.onPiece(body, () => {
+      for (const [x, y, r] of [[48, 46, 4], [82, 48, 3.5], [40, 60, 3], [88, 64, 2.5], [44, 78, 2.5], [86, 82, 3], [52, 92, 2], [78, 96, 2]]) { P.dEll(x, y, r, r * 0.8, '#bfe6ff'); P.dEll(x + r * 0.3, y + r * 0.3, r * 0.45, r * 0.35, '#8fcaf4'); }
+      for (const [x, y] of [[34, 72], [94, 74], [40, 90], [90, 92], [56, 104], [72, 104]]) P.dEll(x, y, 1.4, 1.1, '#3a8acc');
+      P.dEll(46, 46, 9, 5, '#8cc8f2', -0.5);                                   // Glanz oben links
+    });
   }
 };

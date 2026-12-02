@@ -70,6 +70,9 @@ const MISC = {
   badge_feder: '#ffffff #a8d8f8 #3a88c8 #0e2238', badge_buddel: '#fff4e0 #d0a060 #8a5a30 #2a1a0a', badge_recycling: '#ffffff #a8e8c8 #38a070 #0e2a1c', badge_loch: '#f0e8ff #a890d0 #5a3a8a #160a24',
   badge_stempel: '#ffffff #f8a0a0 #c03030 #300808', badge_spuk: '#f8f0ff #c8a8e8 #6a48a8 #1c0e30', badge_empty: '#f0f0f0 #c8c8c8 #8a8a8a #2a2a2a'
 };
+// Frei stehende Möbel in Häusern: Ihre Kacheln enthalten den Boden rundherum (Dielenlinien) in den Farben des Möbels.
+// Im Modus FARBIG wird dieser Rand durchsichtig (Gfx.outside); Wert = Ränder, an denen Boden anschliesst (t oben, b unten, l, r).
+const FREE = [[/^(Fernseher|Computer|Apparat|Hocker|Hundekörbchen|Tisch mit Körbchen|Tisch|Topfpflanze|Treppe hoch)$/, 'tblr'], [/^Bett \(oben\)$/, 'tlr'], [/^Bett \(unten\)$/, 'blr']];
 module.exports = function farbwelt(db) {
   const out = {}, put = (k, p) => { if (k && db.sprites[k] && P[p] !== undefined) out[k] = P[p]; else if (k && db.sprites[k] && /^#/.test(p)) out[k] = p; };
   const missTiles = [];
@@ -84,5 +87,7 @@ module.exports = function farbwelt(db) {
     else if (ITEMS[k]) out[k] = ITEMS[k];
     else if (MISC[k]) out[k] = MISC[k];
   }
-  return { spal: out, missTiles };
+  const sfree = {};
+  for (const t of db.tiles) { const r = FREE.find(([re]) => re.test(t.name)); if (r) for (const k of [t.sprite].concat(t.frames || [])) sfree[k] = r[1]; }
+  return { spal: out, sfree, missTiles };
 };

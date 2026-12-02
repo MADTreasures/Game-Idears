@@ -376,5 +376,10 @@
           Kästen, blauer Rahmen, dunkle Schrift), der LP-Balken wird grün/gelb/rot. Animora-Symbole auf der Karte (z.B.
           Ramboss) erscheinen als HD-Bild. BILDER KLASSIK schaltet alles zurück auf die gewählte grüne Game-Boy-Palette
           (OPTIONEN -> FARBE gibt es nur dort).
+          Frei stehende Möbel (Fernseher, Computer, Tische, Hocker, Betten, Topfpflanzen …; DB.sfree[spriteKey] = Ränder
+          'tblr' mit Boden) zeigen im Modus FARBIG den echten Boden rundherum: Gfx.outside macht alles ausserhalb der
+          Kontur durchsichtig. Alle 88 Animoras sind neu gezeichnet (hd/mon/*.js).
+          Kampfanimationen und Dauer-Effekte sind farbig (Battle.ANIM_COLORS / Battle.FX_COLORS: Feuer orange, Wasser blau …;
+          neue Animationen brauchen dort einen Eintrag, sonst nutzen sie die Farben der Oberfläche).
    ============================================================================ */
 'use strict';

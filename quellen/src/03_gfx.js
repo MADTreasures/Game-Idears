@@ -68,18 +68,34 @@ const Gfx = {
   render(s, flip, mode, key) {
     const w = Math.max(1, s.w | 0), h = Math.max(1, s.h | 0);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data, px = s.px || [], P = Gfx.palOf(key);
+    const x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data, px = s.px || [], P = Gfx.palOf(key), out = Gfx.outside(s, key, mode);
     for (let j = 0; j < h; j++) {
       const row = px[j] || '';
       for (let i = 0; i < w; i++) {
-        const ch = row.charCodeAt(flip ? w - 1 - i : i) - 48;   // '0'..'3' -> 0..3
-        if (ch < 0 || ch > 3 || ch !== ch) continue;            // '.' und alles andere = transparent
+        const si = flip ? w - 1 - i : i, ch = row.charCodeAt(si) - 48;   // '0'..'3' -> 0..3
+        if (ch < 0 || ch > 3 || ch !== ch || (out && out[j * w + si])) continue;   // '.' und alles andere = transparent, ebenso der Boden um frei stehende Möbel
         const col = mode === 'sil' ? Gfx.pal[3] : mode === 'white' ? Gfx.pal[0] : P[ch], o = (j * w + i) * 4;
         d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
       }
     }
     x.putImageData(img, 0, 0);
     return c;
+  },
+  // Frei stehende Möbel (DB.sfree[key] = Ränder 'tblr', an denen der Boden anschliesst): Im Modus FARBIG wird alles ausserhalb
+  // der Kontur (Stufe 3) durchsichtig, damit der echte Boden darunter sichtbar ist – sonst stünde das Möbel auf einem Viereck
+  // in seinen eigenen Farben. Gesucht wird von den genannten Rändern aus über alle Pixel, die keine Kontur sind.
+  outside(s, key, mode) {
+    const e = Opt.hd !== false && !mode && key && DB.sfree && DB.sfree[key]; if (!e) return null;
+    const w = s.w | 0, h = s.h | 0, px = s.px || [], m = new Uint8Array(w * h), st = [];
+    const seed = (i, j) => st.push(i, j);
+    for (let i = 0; i < w; i++) { if (e.includes('t')) seed(i, 0); if (e.includes('b')) seed(i, h - 1); }
+    for (let j = 0; j < h; j++) { if (e.includes('l')) seed(0, j); if (e.includes('r')) seed(w - 1, j); }
+    while (st.length) {
+      const j = st.pop(), i = st.pop(); if (i < 0 || j < 0 || i >= w || j >= h || m[j * w + i]) continue;
+      if ((px[j] || '')[i] === '3') continue;
+      m[j * w + i] = 1; seed(i + 1, j); seed(i - 1, j); seed(i, j + 1); seed(i, j - 1);
+    }
+    return m;
   },
   spr(key, x, y, flip, mode) { Gfx.ctx.drawImage(Gfx.get(key, flip, mode), x | 0, y | 0); },
   sprS(key, x, y, scale, flip, mode) { const c = Gfx.get(key, flip, mode); Gfx.ctx.drawImage(c, x | 0, y | 0, c.width * scale, c.height * scale); },

@@ -486,7 +486,7 @@ const Battle = {
   // --- Animationen -------------------------------------------------------------
   pos(side) { return side === 'p' ? { x: 36, y: 70 } : { x: 124, y: 30 }; },
   // Zeichnet einen Effekt für ticks Ticks; draw(t) mit t = 0..ticks-1.
-  async fx(ticks, draw) { const f = { t: 0, draw: draw }; Battle.v.fx.push(f); for (let i = 0; i < ticks; i++) { f.t = i; await frame(); } const k = Battle.v.fx.indexOf(f); if (k >= 0) Battle.v.fx.splice(k, 1); },
+  async fx(ticks, draw) { const f = { t: 0, draw: draw, pal: Battle.animPal }; Battle.v.fx.push(f); for (let i = 0; i < ticks; i++) { f.t = i; await frame(); } const k = Battle.v.fx.indexOf(f); if (k >= 0) Battle.v.fx.splice(k, 1); },
   // Treffer: das Monster blinkt und wird kurz zurückgestossen.
   async blink(side) {
     const v = Battle.v, k = side === 'p' ? 'pHide' : 'eHide', x = side === 'p' ? 'pX' : 'eX', f = side === 'p' ? 'pFlash' : 'eFlash', d = side === 'p' ? -1 : 1;
@@ -514,7 +514,23 @@ const Battle = {
     Sound.sfx(move.sfx || 'hit'); await Battle.runAnim(move.anim || 'hit', move.target === 'self' ? side : Battle.other(side), side);
     if (has) { await wait(10); v[a] = false; }
   },
-  async runAnim(name, tSide, uSide) { const a = Battle.ANIMS[name] || Battle.ANIMS.hit; try { await a(Battle.pos(tSide), tSide, uSide || tSide); } catch (e) { /* Animation darf den Kampf nie stoppen */ } },
+  async runAnim(name, tSide, uSide) {
+    const a = Battle.ANIMS[name] || Battle.ANIMS.hit; Battle.animPal = Opt.hd !== false ? Battle.ANIM_COLORS[Battle.ANIMS[name] ? name : 'hit'] || null : null;
+    try { await a(Battle.pos(tSide), tSide, uSide || tSide); } catch (e) { /* Animation darf den Kampf nie stoppen */ } finally { Battle.animPal = null; }
+  },
+  // Farben der Kampfanimationen im Modus FARBIG (Stufen 0 hell .. 3 kräftig, wie Gfx.css): Feuer orange, Wasser blau, Blatt grün …
+  ANIM_COLORS: {
+    hit: ['#ffffff', '#fff4b0', '#ffd040', '#f08020'], punch: ['#ffffff', '#fff4b0', '#ffd040', '#f06020'], slash: ['#ffffff', '#e8f0ff', '#b8c8e8', '#4a5a8a'],
+    bite: ['#ffffff', '#f0f0f4', '#c8c8d4', '#5a5a70'], fire: ['#fff8c0', '#ffd040', '#ff9030', '#e8401c'], water: ['#ffffff', '#78c8f8', '#4aa0e8', '#1e5ab8'],
+    leaf: ['#ffffff', '#90d860', '#58a840', '#2a6a28'], spark: ['#ffffff', '#fff8a0', '#f8e040', '#f0b000'], rock: ['#ffffff', '#d8c8b0', '#a08868', '#5a4630'],
+    wind: ['#ffffff', '#e0f4f0', '#b0dcd0', '#4a8a80'], poison: ['#ffffff', '#e0b8f0', '#b070d8', '#6a2a98'], ice: ['#ffffff', '#e0f6ff', '#a8dcf8', '#3a88c8'],
+    ghost: ['#ffffff', '#e0d0ff', '#a890e0', '#5a3a98'], psy: ['#ffffff', '#ffd0f0', '#f090d0', '#b03a98'], bug: ['#ffffff', '#e0f0a0', '#a8c848', '#5a7a1a'],
+    dust: ['#ffffff', '#f0e4cc', '#c8b090', '#7a6448'], buff: ['#ffffff', '#ffe0c0', '#f8a060', '#e05a2a'], debuff: ['#ffffff', '#d0e0ff', '#90a8e0', '#3a58a8'],
+    heal: ['#ffffff', '#d8ffe0', '#90e8a8', '#38a860'], sleep: ['#ffffff', '#e0e0ff', '#a8a8e8', '#5a5ab0'], paper: ['#ffffff', '#f8f8f0', '#d8d8cc', '#6a6a60'],
+    glitter: ['#ffffff', '#fff4c0', '#ffe070', '#e8a820'], goo: ['#ffffff', '#b8b8f0', '#7a7ad8', '#3a3a98'], bag: ['#ffffff', '#c8d0e0', '#8090b0', '#3a4660'],
+    hole: ['#ffffff', '#d8c0a0', '#9a7a58', '#3a2a1a'], claw: ['#ffffff', '#ffd0c0', '#f07a5a', '#a02a2a'], crown: ['#ffffff', '#fff8b0', '#ffe050', '#e0a010'],
+    status: ['#ffffff', '#e8d8f8', '#b898e0', '#6a4a9a']
+  },
   star(x, y, r, shade) { Gfx.line(x - r, y, x + r, y, shade); Gfx.line(x, y - r, x, y + r, shade); Gfx.line(x - r + 2, y - r + 2, x + r - 2, y + r - 2, shade); Gfx.line(x - r + 2, y + r - 2, x + r - 2, y - r + 2, shade); },
   async lunge(side) { const v = Battle.v, k = side === 'p' ? 'pX' : 'eX', s = side === 'p' ? 1 : -1; for (const o of [3, 7, 10, 7, 3, 0]) { v[k] = o * s; await wait(2); } },
   // Kampfanimationen: Funktion(Zielposition, Zielseite, Anwenderseite). Neue Einträge erscheinen automatisch im Attacken-Editor.
@@ -637,7 +653,18 @@ const Battle = {
   },
   STATUS_FX: { poison: 'bubble', burn: 'ember', para: 'spark', freeze: 'flake', sleep: 'zzz', blind: 'twinkle', fear: 'drip', shake: 'drip', micro: 'dust' },
   // Dauer-Effekte um ein Monster (MON_FX): cx = Mitte, by = Unterkante, w/h = Grösse des Bildes. Rein dekorativ.
+  // Farben der kleinen Kampfeffekte im Modus FARBIG (Stufen 0..3 wie Gfx.css); im Game-Boy-Look die vier Grüntöne.
+  FX_COLORS: {
+    ember: ['#fffbe0', '#ffe070', '#ffb030', '#f05a1c'], drip: ['#ffffff', '#c8ecff', '#8ccff8', '#3a90e0'], spark: ['#ffffff', '#fff4b0', '#f8e060', '#f8c020'],
+    flake: ['#ffffff', '#e8f8ff', '#a8dcf8', '#ffffff'], wisp: ['#ffffff', '#e8d8ff', '#d0b8ff', '#8a5ad8'], twinkle: ['#ffffff', '#fff4b0', '#ffe070', '#f8c030'],
+    bubble: ['#ffffff', '#e8c8f8', '#c890e8', '#8a4ab8'], smell: ['#ffffff', '#d8f0a0', '#b0d070', '#7a9a3a'], paper: ['#ffffff', '#f4f4ec', '#d8d8cc', '#7a7a70'],
+    leaf: ['#ffffff', '#a8e070', '#68b048', '#3a8a30'], dust: ['#ffffff', '#e8dcc8', '#c8b498', '#8a7660']
+  },
   monFx(kind, cx, by, w, h, s) {
+    const fc = Opt.hd !== false && Battle.FX_COLORS[kind], keep = Gfx.css; if (fc) Gfx.css = fc;
+    try { Battle.monFx2(kind, cx, by, w, h, s); } finally { Gfx.css = keep; }
+  },
+  monFx2(kind, cx, by, w, h, s) {
     const t = Engine.ticks + s * 41, R = Gfx.rect, top = by - h;
     const ph = (i, per) => (t + i * 23) % per, rnd = (i, per, range) => ((i * 29 + Math.floor((t + i * 23) / per) * 17) % 37) / 37 * range;
     if (kind === 'flies') for (let i = 0; i < 3; i++) {
@@ -722,7 +749,7 @@ const Battle = {
       Gfx.rect(155, 58, 1, 34, 3); Gfx.rect(78, 92, 78, 1, 3); Gfx.rect(78, 90, 2, 2, 3);
     }
     B.drawLeash();
-    for (const f of v.fx) f.draw(f.t);
+    for (const f of v.fx) { const keep = Gfx.css; if (f.pal) Gfx.css = f.pal; try { f.draw(f.t); } finally { Gfx.css = keep; } }      // farbige Animationen (ANIM_COLORS)
     Gfx.box(0, 96, 160, 48);
   }
 };

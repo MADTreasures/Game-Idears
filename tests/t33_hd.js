@@ -64,6 +64,8 @@ const FILE = require('./lib.js').FILE;
   });
   ok(bat.enemy > 0.15 && bat.player > 0.15, 'Im Kampf erscheinen Gegner und eigenes Animora farbig (' + Math.round(bat.enemy * 100) + ' % / ' + Math.round(bat.player * 100) + ' % farbige Punkte)');
   ok(bat.box === 0, 'Menü und Textfeld nutzen nur die vier Farben der Oberfläche');
+  const anim = await ev(() => ({ miss: Object.keys(Battle.ANIMS).filter(n => !Battle.ANIM_COLORS[n]), fxMiss: ['ember', 'drip', 'spark', 'flake', 'wisp', 'twinkle', 'bubble', 'leaf'].filter(n => !Battle.FX_COLORS[n]) }));
+  ok(anim.miss.length === 0 && anim.fxMiss.length === 0, 'Jede Kampfanimation und jeder Dauer-Effekt hat eigene Farben (Feuer orange, Wasser blau …)' + (anim.miss.length ? ': ohne Farben ' + anim.miss.join(', ') : ''));
   const fade = await ev(() => { Gfx.fade = 3; Engine.draw(); const r = Gfx.read().data; let n = 0, w = 0; const c0 = Gfx.pal[0]; for (let i = 0; i < r.length; i += 4) { n++; if (r[i] === c0[0] && r[i + 1] === c0[1] && r[i + 2] === c0[2]) w++; } Gfx.fade = 0; Engine.draw(); return w / n; });
   ok(fade > 0.98, 'Blende nach Weiss erfasst auch die farbigen Bilder (' + Math.round(fade * 100) + ' % weiss)');
   await ev(() => Bot.free(8000));

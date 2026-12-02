@@ -152,6 +152,6 @@ module.exports = function makeData() {
   const FW = require('./farbwelt.js')({ tiles, sprites, charsets }); if (FW.missTiles.length) { console.error('Kacheln ohne Farbregel: ' + FW.missTiles.join(', ')); process.exitCode = 1; }
   return {
     format: 'leinenmeister-project', version: 1, meta, types: C.types, typeChart: C.typeChart, sprites, font: { glyphs }, tiles, prefabs, charsets,
-    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx, hd: HD.hd, spal: FW.spal
+    moves: C.moves, monsters: C.monsters, items: C.items, trainers: C.trainers, shops: C.shops, gyms: C.gyms, quests: C.quests, maps, songs: audio.songs, sfx: audio.sfx, hd: HD.hd, spal: FW.spal, sfree: FW.sfree
   };
 };
