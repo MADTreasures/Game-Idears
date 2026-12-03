@@ -6,8 +6,8 @@ module.exports = [
     extra: [
       { k: 'blink', label: 'Blinzeln', file: 'blinzeln', opt: true, edit: 'front', what: 'the eyes: they are gently closed, as in the middle of a blink.' },
       { k: 'back', label: 'Von hinten', file: 'hinten', back: true },
-      { k: 'back_b', label: 'Wurf ausholen', file: 'wurf-ausholen', edit: 'back', what: 'the right arm: it is raised high behind the head, winding up for a throw; the hand is empty.' },
-      { k: 'back_c', label: 'Wurf werfen', file: 'wurf-werfen', edit: 'back', what: 'the right arm: it is stretched far forward and upward right after a throw, the hand open and empty.' }
+      { k: 'back_b', label: 'Wurf ausholen', file: 'wurf-ausholen', edit: 'back', what: 'the right arm: it is raised high behind the head, winding up for a throw, the right hand clenched in a fist as if gripping something.' },
+      { k: 'back_c', label: 'Wurf werfen', file: 'wurf-werfen', edit: 'back', what: 'the right arm: it is stretched far forward and upward right after a throw, the fingers just opening as if letting go of something.' }
     ] },
   { key: 'rival', name: 'Rivale', role: 'Dein Rivale (alle Kämpfe gegen ihn)',
     s: 'The rival, a cocky young trainer of about 12 years: spiky bright blue hair, a smug grin, a dark brown jacket over a black shirt, blue jeans, dark sneakers. Standing with arms crossed, confident and a bit arrogant.',
